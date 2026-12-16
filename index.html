@@ -371,7 +371,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
           <div class="card">
             <div class="card-label">편집 스타일</div>
             <div class="metric" id="dash-style-badge">FAST</div>
-            <div style="color:#b7c6e6; font-size:13px;" id="dash-style-sub">빠른 자막 · 확대 · 효과음</div>
+            <div style="color:#b7c6e6; font-size:13px;" id="dash-style-sub">빠른 편집 · 확대 · 효과음</div>
           </div>
 
           <div class="card">
@@ -589,7 +589,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
   </div>
 
   <footer class="footer">
-    Roblox Trend Lab · 60초 이내 고속 분석 &amp; 터치·오류 방지 통합 버전
+    Roblox Trend Lab · 60초 이내 고속 분석 &amp; 통계 병합 수정 통합 버전
   </footer>
 </div>
 
@@ -658,6 +658,21 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function formatStat(val) {
+    if (val === undefined || val === null || val === '') return '비공개/미제공';
+    const num = Number(val);
+    if (!Number.isFinite(num)) return '비공개/미제공';
+    return num.toLocaleString();
+  }
+
+  function sumValidStats(items, field) {
+    return (items || []).reduce((acc, v) => {
+      const raw = v?.statistics?.[field];
+      const num = Number(raw);
+      return acc + (Number.isFinite(num) ? num : 0);
+    }, 0);
   }
 
   function updateQuotaBar() {
@@ -781,7 +796,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
   /* 탭 & 체크리스트 */
   function showTab(id) {
     document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === id));
-    document.querySelectorAll('#main-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    document.querySelectorAll('#main-tabs button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   }
 
   function switchSubTab(panelId) {
@@ -896,7 +911,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
     ].join('\n');
   }
 
-  /* YouTube Data API v3 클라이언트 (캐시 + 8초 개별 타임아웃 + 전체 55초 상한) */
+  /* YouTube Data API v3 클라이언트 */
   class FastYouTubeClient {
     constructor(apiKey) {
       this.baseUrl = 'https://youtube.googleapis.com/youtube/v3';
@@ -1038,26 +1053,32 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
       return;
     }
     document.getElementById('yt-result').innerHTML = items.map(v => {
-      const views = Number(v.statistics?.viewCount || 0).toLocaleString();
-      const likes = Number(v.statistics?.likeCount || 0).toLocaleString();
-      const comments = Number(v.statistics?.commentCount || 0).toLocaleString();
-      const thumb = v.snippet?.thumbnails?.medium?.url || '';
+      const st = v.statistics || {};
+      const viewsText = formatStat(st.viewCount);
+      const likesText = formatStat(st.likeCount);
+      const commentsText = formatStat(st.commentCount);
+      const thumb = v.snippet?.thumbnails?.medium?.url || v.snippet?.thumbnails?.default?.url || '';
       const vid = typeof v.id === 'string' ? v.id : (v.id?.videoId || '');
+      const hasAnyStat = st.viewCount !== undefined || st.likeCount !== undefined || st.commentCount !== undefined;
+
       return `
         <div class="video-item">
           <img src="${escapeHtml(thumb)}" alt="썸네일" loading="lazy">
           <div>
-            <b>${escapeHtml(v.snippet?.title)}</b>
-            <div style="color:var(--muted); font-size:12px; margin:4px 0;">${escapeHtml(v.snippet?.channelTitle)} ${vid ? `· ID: ${escapeHtml(vid)}` : ''}</div>
-            <span class="tag">조회수 ${views}</span>
-            <span class="tag">좋아요 ${likes}</span>
-            <span class="tag">댓글 ${comments}</span>
+            <b>${escapeHtml(v.snippet?.title || '제목 없음')}</b>
+            <div style="color:var(--muted); font-size:12px; margin:4px 0;">
+              ${escapeHtml(v.snippet?.channelTitle || '')} ${vid ? `· ID: ${escapeHtml(vid)}` : ''}
+              ${!hasAnyStat ? ' · <span style="color:var(--warn);">통계 미수신(videos 병합 확인 필요)</span>' : ''}
+            </div>
+            <span class="tag">조회수 ${escapeHtml(viewsText)}</span>
+            <span class="tag">좋아요 ${escapeHtml(likesText)}</span>
+            <span class="tag">댓글 ${escapeHtml(commentsText)}</span>
           </div>
         </div>`;
     }).join('');
   }
 
-  /* 60초 이내 고속 통합 분석 (병렬 조회 + 자동 요약 + 55초 상한 보호) */
+  /* 60초 이내 고속 통합 분석 (병렬 조회 + videos 통계 병합 + 55초 상한 보호) */
   async function runFast60sAnalysis() {
     if (isApiBusy) {
       showToast('이미 분석이 진행 중이야. 잠시만 기다려줘!');
@@ -1094,24 +1115,38 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
       ]);
 
       const searchItems = searchRes.status === 'fulfilled' ? (searchRes.value?.items || []) : [];
-      const searchIds = searchItems.map(i => i.id?.videoId).filter(Boolean);
+      const searchIds = [...new Set(searchItems.map(i => i.id?.videoId).filter(Boolean))];
 
       let detailedVideos = [];
+      let videosApiError = '';
+
       if (searchIds.length > 0 && !overallController.signal.aborted) {
         try {
           const vRes = await client.getVideosByIds(searchIds, overallController.signal);
-          detailedVideos = vRes?.items || [];
-        } catch (_) {}
+          const statsMap = new Map((vRes?.items || []).map(item => [item.id, item]));
+          detailedVideos = searchItems.map(sItem => {
+            const id = sItem.id?.videoId;
+            const full = id ? statsMap.get(id) : null;
+            return full ? { ...full, id } : { ...sItem, id };
+          });
+        } catch (vErr) {
+          videosApiError = vErr.message || '영상 통계 조회 실패';
+          detailedVideos = searchItems.map(sItem => ({ ...sItem, id: sItem.id?.videoId || '' }));
+        }
       }
 
       if (!detailedVideos.length && popularRes.status === 'fulfilled') {
         detailedVideos = popularRes.value?.items || [];
       }
 
+      if (!detailedVideos.length && searchRes.status === 'rejected' && popularRes.status === 'rejected') {
+        throw new Error(searchRes.reason?.message || popularRes.reason?.message || 'API 응답이 비어 있어.');
+      }
+
       const elapsed = finishTimer();
       syncConnectionUI(true, `✅ 연결됨 · ${elapsed}s 만에 분석 완료`);
 
-      const totalViews = detailedVideos.reduce((acc, v) => acc + Number(v.statistics?.viewCount || 0), 0);
+      const totalViews = sumValidStats(detailedVideos, 'viewCount');
       const avgViews = detailedVideos.length ? Math.round(totalViews / detailedVideos.length) : 0;
       const sortedByViews = [...detailedVideos].sort(
         (a, b) => Number(b.statistics?.viewCount || 0) - Number(a.statistics?.viewCount || 0)
@@ -1123,11 +1158,12 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
         const first = targetRes.value.items[0];
         if (isChannel) {
           const st = first.statistics || {};
+          const subText = st.hiddenSubscriberCount ? '비공개' : formatStat(st.subscriberCount);
           targetBanner = `
             <div class="summary-box">
               <h4>🎯 지정 채널 요약: ${escapeHtml(first.snippet?.title || q)}</h4>
               <ul class="summary-list">
-                <li>구독자: <b>${st.hiddenSubscriberCount ? '비공개' : Number(st.subscriberCount || 0).toLocaleString()}</b> · 총 조회수: <b>${Number(st.viewCount || 0).toLocaleString()}</b> · 영상 수: <b>${Number(st.videoCount || 0).toLocaleString()}</b></li>
+                <li>구독자: <b>${escapeHtml(subText)}</b> · 총 조회수: <b>${escapeHtml(formatStat(st.viewCount))}</b> · 영상 수: <b>${escapeHtml(formatStat(st.videoCount))}</b></li>
               </ul>
             </div>`;
         } else if (vid) {
@@ -1136,14 +1172,17 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
             <div class="summary-box">
               <h4>🎯 지정 영상 요약: ${escapeHtml(first.snippet?.title || vid)}</h4>
               <ul class="summary-list">
-                <li>조회수: <b>${Number(st.viewCount || 0).toLocaleString()}</b> · 좋아요: <b>${Number(st.likeCount || 0).toLocaleString()}</b> · 댓글: <b>${Number(st.commentCount || 0).toLocaleString()}</b></li>
+                <li>조회수: <b>${escapeHtml(formatStat(st.viewCount))}</b> · 좋아요: <b>${escapeHtml(formatStat(st.likeCount))}</b> · 댓글: <b>${escapeHtml(formatStat(st.commentCount))}</b></li>
               </ul>
             </div>`;
         }
       }
 
       const topTitle = topVideo?.snippet?.title || '데이터 없음';
-      const topViewStr = topVideo ? Number(topVideo.statistics?.viewCount || 0).toLocaleString() : '0';
+      const topViewText = topVideo ? formatStat(topVideo.statistics?.viewCount) : '비공개/미제공';
+      const debugNote = videosApiError
+        ? `<li>⚠️ 영상 상세 통계(videos) 호출 경고: <b>${escapeHtml(videosApiError)}</b></li>`
+        : '';
 
       const summaryHtml = `
         ${targetBanner}
@@ -1152,8 +1191,8 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
           <ul class="summary-list">
             <li>분석 키워드/대상: <b>${escapeHtml(q)}</b> (수집 영상 ${detailedVideos.length}개)</li>
             <li>평균 조회수: <b>${avgViews.toLocaleString()}</b>회 · 합산 조회수: <b>${totalViews.toLocaleString()}</b>회</li>
-            <li>최고 조회 영상: <b>${escapeHtml(topTitle)}</b> (${topViewStr}회)</li>
-            <li>추천 활용: 상위 영상 제목의 훅/키워드를 <b>AI 편집 기능</b> 주제에 바로 적용해 15~20초 쇼츠로 재구성해봐.</li>
+            <li>최고 조회 영상: <b>${escapeHtml(topTitle)}</b> (${escapeHtml(topViewText)})</li>
+            ${debugNote}
           </ul>
         </div>
         <div class="stats-grid">
@@ -1163,20 +1202,21 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
         </div>`;
 
       const cardsHtml = detailedVideos.map(v => {
-        const views = Number(v.statistics?.viewCount || 0).toLocaleString();
-        const likes = Number(v.statistics?.likeCount || 0).toLocaleString();
-        const comments = Number(v.statistics?.commentCount || 0).toLocaleString();
-        const thumb = v.snippet?.thumbnails?.medium?.url || '';
+        const st = v.statistics || {};
+        const viewsText = formatStat(st.viewCount);
+        const likesText = formatStat(st.likeCount);
+        const commentsText = formatStat(st.commentCount);
+        const thumb = v.snippet?.thumbnails?.medium?.url || v.snippet?.thumbnails?.default?.url || '';
         const vId = typeof v.id === 'string' ? v.id : (v.id?.videoId || '');
         return `
           <div class="video-item">
             <img src="${escapeHtml(thumb)}" alt="썸네일" loading="lazy">
             <div>
-              <b>${escapeHtml(v.snippet?.title)}</b>
-              <div style="color:var(--muted); font-size:12px; margin:4px 0;">${escapeHtml(v.snippet?.channelTitle)} ${vId ? `· ID: ${escapeHtml(vId)}` : ''}</div>
-              <span class="tag">조회수 ${views}</span>
-              <span class="tag">좋아요 ${likes}</span>
-              <span class="tag">댓글 ${comments}</span>
+              <b>${escapeHtml(v.snippet?.title || '제목 없음')}</b>
+              <div style="color:var(--muted); font-size:12px; margin:4px 0;">${escapeHtml(v.snippet?.channelTitle || '')} ${vId ? `· ID: ${escapeHtml(vId)}` : ''}</div>
+              <span class="tag">조회수 ${escapeHtml(viewsText)}</span>
+              <span class="tag">좋아요 ${escapeHtml(likesText)}</span>
+              <span class="tag">댓글 ${escapeHtml(commentsText)}</span>
             </div>
           </div>`;
       }).join('');
@@ -1216,9 +1256,9 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
         document.getElementById('yt-result').innerHTML = `
           <div class="idea"><div class="idea-body"><b>${escapeHtml(ch.snippet.title)}</b><p style="color:var(--muted);margin:4px 0 0;">${escapeHtml(ch.snippet.description || '').slice(0, 140)}</p></div></div>
           <div class="stats-grid">
-            <div class="stat-box"><div class="card-label">구독자 수</div><div class="num">${stats.hiddenSubscriberCount ? '비공개' : Number(stats.subscriberCount || 0).toLocaleString()}</div></div>
-            <div class="stat-box"><div class="card-label">총 조회수</div><div class="num">${Number(stats.viewCount || 0).toLocaleString()}</div></div>
-            <div class="stat-box"><div class="card-label">공개 영상 수</div><div class="num">${Number(stats.videoCount || 0).toLocaleString()}</div></div>
+            <div class="stat-box"><div class="card-label">구독자 수</div><div class="num">${escapeHtml(stats.hiddenSubscriberCount ? '비공개' : formatStat(stats.subscriberCount))}</div></div>
+            <div class="stat-box"><div class="card-label">총 조회수</div><div class="num">${escapeHtml(formatStat(stats.viewCount))}</div></div>
+            <div class="stat-box"><div class="card-label">공개 영상 수</div><div class="num">${escapeHtml(formatStat(stats.videoCount))}</div></div>
           </div>`;
       } else if (type === 'video') {
         const vid = extractVideoId(q);
@@ -1231,12 +1271,18 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
       } else if (type === 'search') {
         renderInfo('영상 검색 및 통계 수집 중...');
         const searchData = await client.searchVideos(q || 'Roblox 쇼츠', 6);
-        const ids = (searchData.items || []).map(i => i.id?.videoId).filter(Boolean);
+        const ids = [...new Set((searchData.items || []).map(i => i.id?.videoId).filter(Boolean))];
         if (!ids.length) { finishTimer(); renderInfo('검색 결과가 없어.'); return; }
         const videosData = await client.getVideosByIds(ids);
+        const statsMap = new Map((videosData.items || []).map(item => [item.id, item]));
+        const merged = (searchData.items || []).map(sItem => {
+          const id = sItem.id?.videoId;
+          const full = id ? statsMap.get(id) : null;
+          return full ? { ...full, id } : { ...sItem, id };
+        });
         const elapsed = finishTimer();
         syncConnectionUI(true, `✅ 연결됨 (${elapsed}s)`);
-        renderVideoCards(videosData.items || []);
+        renderVideoCards(merged);
       } else if (type === 'popular') {
         renderInfo('인기 차트(KR) 조회 중...');
         const data = await client.getMostPopular('KR', 6);
@@ -1254,7 +1300,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
         if (!items.length) { renderInfo('표시할 댓글이 없어.'); return; }
         document.getElementById('yt-result').innerHTML = items.map(c => {
           const top = c.snippet?.topLevelComment?.snippet || {};
-          return `<div class="idea"><div class="idea-body"><b>${escapeHtml(top.authorDisplayName || '사용자')}</b> <span class="tag">좋아요 ${Number(top.likeCount || 0).toLocaleString()}</span><p style="margin:6px 0 0;">${escapeHtml(top.textDisplay || '')}</p></div></div>`;
+          return `<div class="idea"><div class="idea-body"><b>${escapeHtml(top.authorDisplayName || '사용자')}</b> <span class="tag">좋아요 ${escapeHtml(formatStat(top.likeCount))}</span><p style="margin:6px 0 0;">${escapeHtml(top.textDisplay || '')}</p></div></div>`;
         }).join('');
       }
     } catch (err) {
