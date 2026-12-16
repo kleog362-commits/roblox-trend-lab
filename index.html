@@ -1,1 +1,192 @@
-Commit changes
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>유튜브 떡상 트렌드 분석기</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f0f0f;
+      color: #ffffff;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #272727;
+      color: #fff;
+      border: 1px solid #3f3f3f;
+      padding: 10px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    button:hover, button.active {
+      background-color: #ff0000;
+      border-color: #ff0000;
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #3f3f3f;
+      background: #181818;
+      color: #fff;
+      font-size: 15px;
+    }
+    #status {
+      text-align: center;
+      color: #aaaaaa;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #1e1e1e;
+      border-radius: 12px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .card-body {
+      padding: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: #aaaaaa;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔥 유튜브 떡상 트렌드 분석기</h1>
+
+    <div class="tabs">
+      <button onclick="searchVideos('로블록스 쇼츠')" class="active">🎮 로블록스 쇼츠</button>
+      <button onclick="searchVideos('AI 숏폼 트렌드')">🤖 AI 인기 영상</button>
+      <button onclick="searchVideos('하루유매')">📺 하루유매 분석</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="keyword" placeholder="검색할 키워드나 채널명을 입력하세요" />
+      <button onclick="searchFromInput()">검색</button>
+    </div>
+
+    <div id="status">버튼을 누르거나 검색어를 입력해 조회수 순 인기 영상을 확인하세요.</div>
+    <div id="results" class="grid"></div>
+  </div>
+
+  <script>
+    // 아래 따옴표 안에 Google Cloud에서 발급받은 YouTube Data API v3 키를 넣으세요.
+    const API_KEY = "여기에_발급받은_API_키_입력";
+
+    async function searchVideos(query) {
+      const statusEl = document.getElementById("status");
+      const resultsEl = document.getElementById("results");
+
+      if (API_KEY === "여기에_발급받은_API_키_입력" || !API_KEY) {
+        statusEl.innerText = "⚠️ 코드의 API_KEY 부분에 발급받은 유튜브 API 키를 먼저 입력해 주세요!";
+        return;
+      }
+
+      statusEl.innerText = `"${query}" 인기 영상을 불러오는 중...`;
+      resultsEl.innerHTML = "";
+
+      try {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=12&q=${encodeURIComponent(query)}&key=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.error) {
+          statusEl.innerText = `오류 발생: ${data.error.message}`;
+          return;
+        }
+
+        if (!data.items || data.items.length === 0) {
+          statusEl.innerText = "검색 결과가 없습니다.";
+          return;
+        }
+
+        statusEl.innerText = `"${query}" 조회수 TOP ${data.items.length} 결과`;
+
+        data.items.forEach(item => {
+          const videoId = item.id.videoId;
+          const title = item.snippet.title;
+          const channel = item.snippet.channelTitle;
+          const thumb = item.snippet.thumbnails.high.url;
+          const date = item.snippet.publishedAt.slice(0, 10);
+
+          const card = document.createElement("a");
+          card.className = "card";
+          card.href = `https://www.youtube.com/watch?v=${videoId}`;
+          card.target = "_blank";
+          card.innerHTML = `
+            <img src="${thumb}" alt="썸네일" />
+            <div class="card-body">
+              <div class="card-title">${title}</div>
+              <div class="card-meta">${channel} · ${date}</div>
+            </div>
+          `;
+          resultsEl.appendChild(card);
+        });
+      } catch (err) {
+        statusEl.innerText = "데이터를 불러오지 못했습니다. 네트워크나 API 키 제한 설정을 확인해 주세요.";
+      }
+    }
+
+    function searchFromInput() {
+      const q = document.getElementById("keyword").value.trim();
+      if (q) searchVideos(q);
+    }
+
+    // 페이지 열릴 때 기본으로 로블록스 쇼츠 검색 실행
+    window.onload = () => searchVideos("로블록스 쇼츠");
+  </script>
+</body>
+</html>
+
