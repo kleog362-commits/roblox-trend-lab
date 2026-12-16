@@ -1,192 +1,543 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>유튜브 떡상 트렌드 분석기</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #0f0f0f;
-      color: #ffffff;
-      margin: 0;
-      padding: 20px;
-    }
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    h1 {
-      font-size: 24px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    button {
-      background-color: #272727;
-      color: #fff;
-      border: 1px solid #3f3f3f;
-      padding: 10px 16px;
-      border-radius: 20px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: bold;
-    }
-    button:hover, button.active {
-      background-color: #ff0000;
-      border-color: #ff0000;
-    }
-    .search-box {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-    input {
-      flex: 1;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #3f3f3f;
-      background: #181818;
-      color: #fff;
-      font-size: 15px;
-    }
-    #status {
-      text-align: center;
-      color: #aaaaaa;
-      margin-bottom: 16px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: #1e1e1e;
-      border-radius: 12px;
-      overflow: hidden;
-      text-decoration: none;
-      color: inherit;
-      display: block;
-      transition: transform 0.2s;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-    }
-    .card img {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-    .card-body {
-      padding: 12px;
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: bold;
-      margin-bottom: 8px;
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .card-meta {
-      font-size: 12px;
-      color: #aaaaaa;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roblox Trend Lab | 하루유메</title>
+<style>
+:root {
+  --bg: #080c17;
+  --panel: #101626;
+  --panel2: #161f35;
+  --border: #232f4b;
+  --text: #f4f7ff;
+  --muted: #8e9cb8;
+  --accent: #7c66ff;
+  --accent-hover: #6a52f5;
+  --cyan: #38e2d8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at 15% 15%, #161b36 0%, transparent 45%), var(--bg);
+  color: var(--text);
+  font: 14px/1.5 'Pretendard', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+.container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 18px 24px;
+}
+
+/* 상단 헤더 */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 22px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.top-left { display: flex; align-items: center; gap: 14px; }
+.brand { font-weight: 900; font-size: 20px; letter-spacing: 0.6px; }
+.brand span { color: var(--cyan); }
+.badge-pill {
+  background: rgba(124, 102, 255, 0.14);
+  border: 1px solid rgba(124, 102, 255, 0.35);
+  color: #c5baff;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.top-right { display: flex; align-items: center; gap: 12px; }
+.profile-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--border);
+  padding: 5px 12px 5px 6px; border-radius: 99px; font-weight: 700; font-size: 13px;
+}
+.avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  display: grid; place-items: center; font-size: 13px; color: #111;
+}
+.status-dot { width: 16px; height: 7px; border-radius: 99px; background: #2c3854; }
+.bell-btn {
+  background: var(--panel); border: 1px solid var(--border);
+  color: var(--muted); width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+}
+
+/* 메인 2단 레이아웃 */
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  gap: 22px;
+  align-items: start;
+}
+
+/* 히어로 배너 */
+.hero {
+  position: relative;
+  padding: 30px 32px;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #2d1e6b 0%, #19355e 55%, #114c5a 100%);
+  border: 1px solid rgba(56, 226, 216, 0.35);
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(56, 226, 216, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 226, 216, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to left, rgba(0,0,0,0.9) 10%, transparent 75%);
+  pointer-events: none;
+}
+.hero-tag {
+  display: inline-block;
+  border: 1px solid rgba(56, 226, 216, 0.4);
+  background: rgba(12, 24, 44, 0.5);
+  color: var(--cyan);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+  padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
+}
+.hero h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.25; margin: 0 0 10px; font-weight: 800; }
+.hero h1 .hl-purple { color: #a799ff; }
+.hero h1 .hl-cyan { color: #68f0e8; }
+.hero p { color: #cbd6ee; margin: 0 0 20px; font-size: 14px; }
+.btn {
+  border: 0; border-radius: 10px; padding: 11px 18px;
+  font-weight: 700; cursor: pointer; font-size: 13.5px; transition: 0.2s;
+}
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(124,102,255,0.4); }
+.btn.primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+/* 언더라인 탭 메뉴 */
+.tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--border);
+  margin: 22px 0 18px;
+  overflow-x: auto;
+}
+.tabs button {
+  background: none; border: 0; color: var(--muted);
+  padding: 10px 4px; font-size: 14px; font-weight: 700;
+  cursor: pointer; position: relative; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px;
+}
+.tabs button.active { color: #fff; }
+.tabs button.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+  height: 2.5px; background: var(--accent); border-radius: 2px;
+}
+
+/* 카드 & 그리드 */
+section { display: none; }
+section.active { display: block; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.card-label { color: var(--muted); font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
+.card h2, .card h3 { margin: 0 0 10px; font-size: 17px; }
+.metric { font-size: 28px; font-weight: 900; letter-spacing: 0.5px; margin: 4px 0; }
+.tag {
+  display: inline-block; background: #1d2742; border: 1px solid #2d3b5e;
+  color: #b7c6e6; padding: 3px 9px; border-radius: 7px; font-size: 11.5px; margin: 4px 4px 0 0;
+}
+
+/* 대시보드 1행 카드 디테일 */
+.topic-card {
+  background: linear-gradient(90deg, var(--panel) 55%, rgba(27, 56, 62, 0.7) 100%);
+}
+.topic-card::after {
+  content: "🎮"; font-size: 46px; position: absolute; right: 16px; bottom: 12px; opacity: 0.35;
+}
+.wave-bg {
+  position: absolute; right: 0; bottom: 0; width: 130px; height: 70px; opacity: 0.25; pointer-events: none;
+}
+.status-badge {
+  display: inline-block; background: #212b45; color: #dbe4fa;
+  padding: 4px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; margin: 4px 0 8px;
+}
+.warn-text { color: #f6b95c; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+
+/* 체크리스트 & 진행률 */
+.checklist {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 14px 0 18px;
+}
+.check-item {
+  display: flex; align-items: center; gap: 8px; font-size: 13px; color: #dce4f7; cursor: pointer;
+}
+.check-item input[type="checkbox"] {
+  width: 16px; height: 16px; accent-color: var(--cyan); cursor: pointer; margin: 0;
+}
+.progress-wrap { position: relative; margin-top: 10px; }
+.progress-pct {
+  position: absolute; right: 0; top: -20px; color: var(--accent); font-weight: 800; font-size: 12.5px;
+}
+.bar { height: 7px; background: #1e2842; border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width 0.3s; }
+small.note { display: block; color: var(--muted); font-size: 11.5px; margin-top: 10px; }
+
+/* 성장 지표 카드 그래프 */
+.chart-svg { width: 100%; height: 64px; margin-top: 12px; display: block; }
+
+/* 우측 고정 사이드바 (미리보기 + 타임라인) */
+.sidebar { display: flex; flex-direction: column; gap: 18px; }
+.phone-frame {
+  width: 215px;
+  aspect-ratio: 9/17.5;
+  margin: 12px auto;
+  border-radius: 28px;
+  border: 5px solid #2b3652;
+  background: linear-gradient(180deg, #1b4f72 0%, #2e86c1 45%, #27ae60 100%);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 10px 16px;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+  overflow: hidden;
+}
+.phone-notch {
+  width: 64px; height: 10px; background: #111726; border-radius: 99px;
+  margin: -10px auto 6px;
+}
+.phone-title {
+  text-align: center; font-weight: 900; font-size: 19px; line-height: 1.2;
+  color: #fff; text-shadow: 0 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  z-index: 2;
+}
+.avatars-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; align-items: end; z-index: 2; margin-top: auto;
+}
+.roblox-char {
+  display: flex; flex-direction: column; align-items: center;
+}
+.r-head {
+  width: 28px; height: 28px; border-radius: 6px; background: #ffdbac; border: 2px solid #222;
+  position: relative; display: flex; justify-content: center; align-items: center; font-size: 10px; font-weight: 900; color: #222;
+}
+.r-body {
+  width: 36px; height: 32px; border-radius: 5px; border: 2px solid #222; margin-top: -2px;
+}
+.choice-pill {
+  width: 100%; background: rgba(255,255,255,0.95); color: #111;
+  border-radius: 8px; padding: 5px 2px; text-align: center;
+  font-size: 10px; font-weight: 900; line-height: 1.2; margin-top: 4px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+}
+.choice-pill span {
+  display: inline-block; background: #38e2d8; color: #062229;
+  width: 14px; height: 14px; border-radius: 50%; line-height: 14px; margin-bottom: 2px;
+}
+.phone-cta {
+  text-align: center; font-weight: 900; font-size: 17px; color: #fff;
+  text-shadow: 0 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  margin-top: 8px; z-index: 2;
+}
+.preview-caption { text-align: center; color: var(--muted); font-size: 11.5px; margin: 6px 0 0; }
+
+/* 우측 하단 타임라인 요약 */
+.mini-timeline { list-style: none; padding: 0; margin: 10px 0 0; }
+.mini-timeline li {
+  display: flex; gap: 10px; font-size: 12.5px; padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.mini-timeline li:last-child { border-bottom: 0; }
+.t-time { color: var(--cyan); font-weight: 800; white-space: nowrap; }
+.t-desc { color: #d5def2; }
+
+/* 기타 탭 내부 요소 */
+.idea { padding: 14px; background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; }
+.timeline { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.time { color: var(--cyan); font-weight: 800; }
+input[type="text"], select {
+  width: 100%; padding: 11px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: #0b101d; color: #fff; margin: 6px 0 14px;
+}
+
+.footer {
+  text-align: center; color: var(--muted); font-size: 12px;
+  margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+@media (max-width: 1024px) {
+  .main-layout { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>🔥 유튜브 떡상 트렌드 분석기</h1>
 
-    <div class="tabs">
-      <button onclick="searchVideos('로블록스 쇼츠')" class="active">🎮 로블록스 쇼츠</button>
-      <button onclick="searchVideos('AI 숏폼 트렌드')">🤖 AI 인기 영상</button>
-      <button onclick="searchVideos('하루유매')">📺 하루유매 분석</button>
+<div class="container">
+  <!-- 상단 네비게이션 -->
+  <header class="topbar">
+    <div class="top-left">
+      <div class="brand">ROBLOX <span>TREND LAB</span></div>
+      <div class="badge-pill">하루유메 전용 · 임시 시제품</div>
     </div>
-
-    <div class="search-box">
-      <input type="text" id="keyword" placeholder="검색할 키워드나 채널명을 입력하세요" />
-      <button onclick="searchFromInput()">검색</button>
+    <div class="top-right">
+      <div class="profile-chip">
+        <div class="avatar">🧑</div>
+        <span>하루유메</span>
+        <div class="status-dot"></div>
+      </div>
+      <button class="bell-btn" title="알림">🔔</button>
     </div>
+  </header>
 
-    <div id="status">버튼을 누르거나 검색어를 입력해 조회수 순 인기 영상을 확인하세요.</div>
-    <div id="results" class="grid"></div>
+  <!-- 메인 2단 그리드 -->
+  <div class="main-layout">
+    <!-- 좌측 메인 콘텐츠 -->
+    <main>
+      <div class="hero">
+        <div class="hero-tag">SHORTS GROWTH STUDIO</div>
+        <h1>
+          <span class="hl-purple">하루유메</span>의 다음 쇼츠,<br>
+          데이터와 <span class="hl-cyan">아이디어</span>로.
+        </h1>
+        <p>Roblox 쇼츠 아이디어부터 20초 편집 설계까지 한곳에서 준비하는 대시보드야.</p>
+        <button class="btn primary" onclick="show('editor')">첫 쇼츠 편집실 열기 →</button>
+      </div>
+
+      <!-- 탭 메뉴 -->
+      <nav class="tabs">
+        <button class="active" onclick="show('home', this)">⊞ 대시보드</button>
+        <button onclick="show('ideas', this)">💡 아이디어 추천</button>
+        <button onclick="show('editor', this)">🪄 AI 편집실</button>
+        <button onclick="show('analysis', this)">📊 채널 분석</button>
+      </nav>
+
+      <!-- 1. 대시보드 탭 -->
+      <section id="home" class="active">
+        <div class="grid-3">
+          <div class="card topic-card">
+            <div class="card-label">오늘의 제작 주제</div>
+            <h2 id="dash-topic">너라면 누구랑 친구 할래?</h2>
+            <span class="tag">#선택형 질문</span>
+            <span class="tag">#20초 쇼츠</span>
+          </div>
+
+          <div class="card">
+            <div class="card-label">편집 스타일</div>
+            <div class="metric">FAST</div>
+            <div style="color:#b7c6e6; font-size:13px;">빠른 자막 · 확대 · 효과음</div>
+            <svg class="wave-bg" viewBox="0 0 120 60" fill="none">
+              <path d="M0 40 Q 30 10, 60 35 T 120 25" stroke="#38e2d8" stroke-width="2"/>
+              <path d="M0 50 Q 40 20, 80 45 T 120 35" stroke="#7c66ff" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="card">
+            <div class="card-label">데이터 연결</div>
+            <div class="status-badge">준비 중</div>
+            <div class="warn-text">⚠️ YouTube API 미연결</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>이번 영상 제작 체크리스트</h3>
+            <div class="checklist">
+              <label class="check-item"><input type="checkbox" checked onchange="updateProgress()"> ① 게임 화면 녹화</label>
+              <label class="check-item"><input type="checkbox" onchange="updateProgress()"> ③ 자막·효과음</label>
+              <label class="check-item"><input type="checkbox" onchange="updateProgress()"> ② 내레이션 녹음</label>
+              <label class="check-item"><input type="checkbox" onchange="updateProgress()"> ④ 시청 지속 시간 확인</label>
+            </div>
+            <div class="progress-wrap">
+              <span class="progress-pct" id="pct-text">25%</span>
+              <div class="bar"><i id="pct-bar" style="width:25%"></i></div>
+            </div>
+            <small class="note">진행률은 예시 표시이며 실제 작업 상태와 연동되지 않아.</small>
+          </div>
+
+          <div class="card">
+            <h3>성장 지표</h3>
+            <div>
+              <span class="tag">#조회수</span>
+              <span class="tag">#평균 시청 지속 시간</span>
+              <span class="tag">#댓글</span>
+              <span class="tag">#구독자 증가</span>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 260 65" fill="none">
+              <defs>
+                <linearGradient id="gLine" x1="0" y1="0" x2="260" y2="0">
+                  <stop offset="0%" stop-color="#7c66ff"/>
+                  <stop offset="100%" stop-color="#38e2d8"/>
+                </linearGradient>
+              </defs>
+              <path d="M5 55 L55 42 L105 48 L160 26 L210 32 L255 8" stroke="url(#gLine)" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M5 60 L75 50 L145 54 L205 38 L255 24" stroke="#283655" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 아이디어 추천 탭 -->
+      <section id="ideas">
+        <div class="card">
+          <h2>하루유메 쇼츠 아이디어</h2>
+          <p style="color:var(--muted); margin-top:0;">아래 아이디어는 채널 실시간 분석 결과가 아니라 제작을 위한 기획 제안이야.</p>
+          <div class="idea"><b>01. 너라면 누구랑 친구 할래?</b><p>도와주는 친구 / 웃기는 친구 / 내 편인 친구. 마지막에 댓글로 선택 유도.</p><span class="tag">댓글 유도</span><span class="tag">20초</span></div>
+          <div class="idea"><b>02. 초보와 고수의 차이</b><p>같은 장애물을 초보와 고수가 통과하는 장면을 빠르게 교차 편집.</p><span class="tag">비교형</span><span class="tag">15~20초</span></div>
+          <div class="idea"><b>03. Roblox에서 이런 친구 꼭 있음</b><p>게임 중 자주 만나는 친구 유형 3가지를 짧은 상황극으로 표현.</p><span class="tag">공감형</span><span class="tag">20초</span></div>
+          <div class="idea"><b>04. 마지막 선택은?</b><p>두 가지 보상 중 하나를 고르게 하고 마지막 2초에 반전 질문.</p><span class="tag">선택형</span><span class="tag">15초</span></div>
+          <div class="idea"><b>05. 1초 만에 맞혀봐!</b><p>화면 일부를 보여주고 Roblox 아이템이나 장소를 맞히게 하기.</p><span class="tag">퀴즈형</span><span class="tag">15초</span></div>
+        </div>
+      </section>
+
+      <!-- 3. AI 편집실 탭 -->
+      <section id="editor">
+        <div class="card" style="margin-bottom:16px;">
+          <h2>AI 쇼츠 편집 설계실</h2>
+          <p style="color:var(--muted); margin-top:0;">주제와 편집 스타일을 바꾸면 우측 미리보기와 타임라인이 함께 업데이트돼.</p>
+          <label>영상 주제</label>
+          <input type="text" id="topic" value="너라면 누구랑 친구 할래?">
+          <label>편집 스타일</label>
+          <select id="style">
+            <option>빠른 편집 · 확대 · 효과음</option>
+            <option>밈 스타일 · 코믹 효과</option>
+            <option>깔끔한 자막 · 게임 화면 중심</option>
+          </select>
+          <button class="btn primary" onclick="makePlan()">편집 구성 만들기</button>
+          <div id="plan" style="margin-top:14px;">
+            <div class="timeline"><div class="time">00–02초</div><div><b>시작 훅</b><br>“너라면 누구랑 친구 할래?” · 115% 빠른 확대 · 팝 효과음</div></div>
+            <div class="timeline"><div class="time">02–07초</div><div><b>① 도와주는 친구</b><br>“항상 나를 도와주는 친구!” · 천천히 확대 · 반짝 효과음</div></div>
+            <div class="timeline"><div class="time">07–12초</div><div><b>② 웃기는 친구</b><br>“하루 종일 웃겨주는 친구!” · 박자 확대 · 코믹 효과음</div></div>
+            <div class="timeline"><div class="time">12–16초</div><div><b>③ 내 편인 친구</b><br>“무조건 내 편인 친구!” · 순간 확대 · 둥 효과음</div></div>
+            <div class="timeline"><div class="time">16–20초</div><div><b>댓글 유도</b><br>“1번? 2번? 3번? 댓글로 골라 봐!” · 숫자 순서 강조 · 팝 3회</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>CapCut 편집 순서</h3>
+          <p style="color:#cbd6ee; margin:0;">새 프로젝트 → Roblox 녹화 영상 추가 → 9:16 → 장면별 자르기 → 키프레임 확대 → 자막(흰색/검은 외곽선, 강조는 노란색) → 효과음 → 사용 허가된 배경음악 → 1080p 내보내기.</p>
+        </div>
+      </section>
+
+      <!-- 4. 채널 분석 탭 -->
+      <section id="analysis">
+        <div class="card">
+          <h2>채널 분석 및 비교</h2>
+          <p>현재는 YouTube API가 연결되지 않아 실제 구독자·조회수·인기 영상 정보를 표시하지 않아.</p>
+          <p>연결 후 공개 데이터로 채널 통계와 영상 조회수를 불러오도록 구성할 수 있어. 시청 지속 시간 등 비공개 분석 데이터는 채널 소유자 인증이 추가로 필요해.</p>
+          <span class="tag">API 연결 전</span>
+          <span class="tag">실제 수치 미표시</span>
+          <p style="margin-top:14px;"><b>다음 연결 작업:</b> 안전한 서버 환경변수에 API 키 저장 → API 요청 기능 추가 → 실제 데이터 표시.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 우측 고정 사이드바 -->
+    <aside class="sidebar">
+      <div class="card">
+        <h3 style="text-align:center;">세로 영상 미리보기</h3>
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-title" id="preview-title">너라면 누구랑<br>친구 할래?</div>
+
+          <div class="avatars-row">
+            <div class="roblox-char">
+              <div class="r-head">•‿•</div>
+              <div class="r-body" style="background:#3498db;"></div>
+              <div class="choice-pill"><span>1</span><br>도와주는<br>친구</div>
+            </div>
+            <div class="roblox-char">
+              <div class="r-head">≧▽≦</div>
+              <div class="r-body" style="background:#e74c3c;"></div>
+              <div class="choice-pill"><span>2</span><br>웃기는<br>친구</div>
+            </div>
+            <div class="roblox-char">
+              <div class="r-head">•̀ᴗ•́</div>
+              <div class="r-body" style="background:#f1c40f;"></div>
+              <div class="choice-pill"><span>3</span><br>내 편인<br>친구</div>
+            </div>
+          </div>
+
+          <div class="phone-cta">댓글로 골라봐!</div>
+        </div>
+        <p class="preview-caption">스토리보드용 정지 미리보기 · 실제 영상 아님</p>
+      </div>
+
+      <div class="card">
+        <h3>AI 쇼츠 편집 설계 타임라인</h3>
+        <ul class="mini-timeline" id="side-timeline">
+          <li><span class="t-time">00–02초</span><span class="t-desc">시작 훅 (너라면 누구랑 친구 할래?)</span></li>
+          <li><span class="t-time">02–07초</span><span class="t-desc">① 도와주는 친구</span></li>
+          <li><span class="t-time">07–12초</span><span class="t-desc">② 웃기는 친구</span></li>
+          <li><span class="t-time">12–16초</span><span class="t-desc">③ 내 편인 친구</span></li>
+          <li><span class="t-time">16–20초</span><span class="t-desc">댓글 유도 (댓글로 골라 봐!)</span></li>
+        </ul>
+      </div>
+    </aside>
   </div>
 
-  <script>
-    // 아래 따옴표 안에 Google Cloud에서 발급받은 YouTube Data API v3 키를 넣으세요.
-    const API_KEY = "여기에_발급받은_API_키_입력";
+  <footer class="footer">
+    임시 시제품 v0.1 · 통계와 인기 순위는 실제 데이터가 아닌 안내용 · 실제 YouTube API 연결 및 배포 전
+  </footer>
+</div>
 
-    async function searchVideos(query) {
-      const statusEl = document.getElementById("status");
-      const resultsEl = document.getElementById("results");
+<script>
+function show(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    document.querySelectorAll('.tabs button')[2].classList.add('active');
+  }
+}
 
-      if (API_KEY === "여기에_발급받은_API_키_입력" || !API_KEY) {
-        statusEl.innerText = "⚠️ 코드의 API_KEY 부분에 발급받은 유튜브 API 키를 먼저 입력해 주세요!";
-        return;
-      }
+function updateProgress() {
+  const boxes = document.querySelectorAll('.checklist input[type="checkbox"]');
+  const checked = Array.from(boxes).filter(b => b.checked).length;
+  const pct = Math.round((checked / boxes.length) * 100);
+  document.getElementById('pct-text').textContent = pct + '%';
+  document.getElementById('pct-bar').style.width = pct + '%';
+}
 
-      statusEl.innerText = `"${query}" 인기 영상을 불러오는 중...`;
-      resultsEl.innerHTML = "";
+function makePlan() {
+  const rawTopic = document.getElementById('topic').value.trim() || '새로운 Roblox 쇼츠';
+  const safeTopic = rawTopic.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const style = document.getElementById('style').value;
 
-      try {
-        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=12&q=${encodeURIComponent(query)}&key=${API_KEY}`;
-        const res = await fetch(url);
-        const data = await res.json();
+  document.getElementById('dash-topic').textContent = rawTopic;
+  document.getElementById('preview-title').textContent = rawTopic;
 
-        if (data.error) {
-          statusEl.innerText = `오류 발생: ${data.error.message}`;
-          return;
-        }
+  document.getElementById('plan').innerHTML = `
+    <div class="idea">
+      <b>제작 주제: ${safeTopic}</b>
+      <p>편집 스타일: ${style}</p>
+      <p>0~2초 훅 → 2~7초 첫 장면 → 7~12초 두 번째 장면 → 12~16초 세 번째 장면 → 16~20초 댓글 유도</p>
+      <p style="color:var(--cyan); margin-bottom:0;">추천: 첫 2초에 질문을 크게 보여주고, 장면 전환마다 짧은 효과음을 사용해.</p>
+    </div>`;
 
-        if (!data.items || data.items.length === 0) {
-          statusEl.innerText = "검색 결과가 없습니다.";
-          return;
-        }
-
-        statusEl.innerText = `"${query}" 조회수 TOP ${data.items.length} 결과`;
-
-        data.items.forEach(item => {
-          const videoId = item.id.videoId;
-          const title = item.snippet.title;
-          const channel = item.snippet.channelTitle;
-          const thumb = item.snippet.thumbnails.high.url;
-          const date = item.snippet.publishedAt.slice(0, 10);
-
-          const card = document.createElement("a");
-          card.className = "card";
-          card.href = `https://www.youtube.com/watch?v=${videoId}`;
-          card.target = "_blank";
-          card.innerHTML = `
-            <img src="${thumb}" alt="썸네일" />
-            <div class="card-body">
-              <div class="card-title">${title}</div>
-              <div class="card-meta">${channel} · ${date}</div>
-            </div>
-          `;
-          resultsEl.appendChild(card);
-        });
-      } catch (err) {
-        statusEl.innerText = "데이터를 불러오지 못했습니다. 네트워크나 API 키 제한 설정을 확인해 주세요.";
-      }
-    }
-
-    function searchFromInput() {
-      const q = document.getElementById("keyword").value.trim();
-      if (q) searchVideos(q);
-    }
-
-    // 페이지 열릴 때 기본으로 로블록스 쇼츠 검색 실행
-    window.onload = () => searchVideos("로블록스 쇼츠");
-  </script>
+  document.getElementById('side-timeline').innerHTML = `
+    <li><span class="t-time">00–02초</span><span class="t-desc">시작 훅 (${safeTopic})</span></li>
+    <li><span class="t-time">02–07초</span><span class="t-desc">① 첫 번째 선택지 강조</span></li>
+    <li><span class="t-time">07–12초</span><span class="t-desc">② 두 번째 선택지 강조</span></li>
+    <li><span class="t-time">12–16초</span><span class="t-desc">③ 세 번째 선택지 강조</span></li>
+    <li><span class="t-time">16–20초</span><span class="t-desc">댓글 유도 (댓글로 골라 봐!)</span></li>`;
+}
+</script>
 </body>
 </html>
 
+  
