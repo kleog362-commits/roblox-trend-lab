@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roblox Trend Lab | 하루유메</title>
+<title>Roblox Trend Lab | 하루유메 (아이디어 실 · AI 편집 기능 · YouTube API)</title>
 <style>
 :root {
   --bg: #080c17;
@@ -16,6 +16,8 @@
   --accent-hover: #6a52f5;
   --cyan: #38e2d8;
   --ok: #2ecc71;
+  --warn: #f6b95c;
+  --err: #ff6b6b;
 }
 * { box-sizing: border-box; }
 body {
@@ -25,34 +27,20 @@ body {
   font: 14px/1.5 'Pretendard', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
 }
-.container {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 18px 24px;
-}
+.container { max-width: 1380px; margin: 0 auto; padding: 18px 24px; }
 
 /* 상단 헤더 */
 .topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  margin-bottom: 22px;
-  gap: 12px;
-  flex-wrap: wrap;
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 22px; gap: 12px; flex-wrap: wrap;
 }
 .top-left { display: flex; align-items: center; gap: 14px; }
 .brand { font-weight: 900; font-size: 20px; letter-spacing: 0.6px; }
 .brand span { color: var(--cyan); }
 .badge-pill {
-  background: rgba(124, 102, 255, 0.14);
-  border: 1px solid rgba(124, 102, 255, 0.35);
-  color: #c5baff;
-  padding: 4px 12px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 600;
+  background: rgba(124, 102, 255, 0.14); border: 1px solid rgba(124, 102, 255, 0.35);
+  color: #c5baff; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
 }
 .top-right { display: flex; align-items: center; gap: 12px; }
 .profile-chip {
@@ -72,28 +60,18 @@ body {
   display: grid; place-items: center; cursor: pointer;
 }
 
-/* 메인 2단 레이아웃 */
-.main-layout {
-  display: grid;
-  grid-template-columns: 1fr 330px;
-  gap: 22px;
-  align-items: start;
-}
+/* 2단 레이아웃 */
+.main-layout { display: grid; grid-template-columns: 1fr 330px; gap: 22px; align-items: start; }
 
-/* 히어로 배너 */
+/* 히어로 */
 .hero {
-  position: relative;
-  padding: 30px 32px;
-  border-radius: 20px;
+  position: relative; padding: 30px 32px; border-radius: 20px;
   background: linear-gradient(115deg, #2d1e6b 0%, #19355e 55%, #114c5a 100%);
-  border: 1px solid rgba(56, 226, 216, 0.35);
-  overflow: hidden;
+  border: 1px solid rgba(56, 226, 216, 0.35); overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 .hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+  content: ""; position: absolute; inset: 0;
   background-image:
     linear-gradient(rgba(56, 226, 216, 0.08) 1px, transparent 1px),
     linear-gradient(90deg, rgba(56, 226, 216, 0.08) 1px, transparent 1px);
@@ -102,10 +80,8 @@ body {
   pointer-events: none;
 }
 .hero-tag {
-  display: inline-block;
-  border: 1px solid rgba(56, 226, 216, 0.4);
-  background: rgba(12, 24, 44, 0.5);
-  color: var(--cyan);
+  display: inline-block; border: 1px solid rgba(56, 226, 216, 0.4);
+  background: rgba(12, 24, 44, 0.5); color: var(--cyan);
   font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
   padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
 }
@@ -122,13 +98,10 @@ body {
 .btn.secondary { background: var(--panel2); color: #dce4f7; border: 1px solid var(--border); }
 .btn.secondary:hover { border-color: var(--cyan); }
 
-/* 언더라인 탭 메뉴 */
+/* 탭 */
 .tabs {
-  display: flex;
-  gap: 24px;
-  border-bottom: 1px solid var(--border);
-  margin: 22px 0 18px;
-  overflow-x: auto;
+  display: flex; gap: 24px; border-bottom: 1px solid var(--border);
+  margin: 22px 0 18px; overflow-x: auto;
 }
 .tabs button {
   background: none; border: 0; color: var(--muted);
@@ -142,18 +115,13 @@ body {
   height: 2.5px; background: var(--accent); border-radius: 2px;
 }
 
-/* 카드 & 그리드 */
 section { display: none; }
 section.active { display: block; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
 .grid-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
 .card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px 20px;
-  position: relative;
-  overflow: hidden;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; padding: 18px 20px; position: relative; overflow: hidden;
 }
 .card-label { color: var(--muted); font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
 .card h2, .card h3 { margin: 0 0 10px; font-size: 17px; }
@@ -163,89 +131,52 @@ section.active { display: block; }
   color: #b7c6e6; padding: 3px 9px; border-radius: 7px; font-size: 11.5px; margin: 4px 4px 0 0;
 }
 
-/* 대시보드 1행 카드 디테일 */
-.topic-card {
-  background: linear-gradient(90deg, var(--panel) 55%, rgba(27, 56, 62, 0.7) 100%);
-}
-.topic-card::after {
-  content: "🎮"; font-size: 46px; position: absolute; right: 16px; bottom: 12px; opacity: 0.35;
-}
-.wave-bg {
-  position: absolute; right: 0; bottom: 0; width: 130px; height: 70px; opacity: 0.25; pointer-events: none;
-}
+.topic-card { background: linear-gradient(90deg, var(--panel) 55%, rgba(27, 56, 62, 0.7) 100%); }
+.topic-card::after { content: "🎮"; font-size: 46px; position: absolute; right: 16px; bottom: 12px; opacity: 0.35; }
+.wave-bg { position: absolute; right: 0; bottom: 0; width: 130px; height: 70px; opacity: 0.25; pointer-events: none; }
 .status-badge {
   display: inline-block; background: #212b45; color: #dbe4fa;
   padding: 4px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; margin: 4px 0 8px;
 }
-.status-badge.connected {
-  background: rgba(46, 204, 113, 0.16); border: 1px solid rgba(46, 204, 113, 0.45); color: #7ef2ad;
-}
-.warn-text { color: #f6b95c; font-size: 12px; display: flex; align-items: center; gap: 5px; }
-.ok-text { color: #7ef2ad; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+.status-badge.connected { background: rgba(46, 204, 113, 0.16); border: 1px solid rgba(46, 204, 113, 0.45); color: #7ef2ad; }
+.warn-text { color: var(--warn); font-size: 12px; }
+.ok-text { color: #7ef2ad; font-size: 12px; }
 
-/* 체크리스트 & 진행률 */
-.checklist {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 14px 0 18px;
-}
-.check-item {
-  display: flex; align-items: center; gap: 8px; font-size: 13px; color: #dce4f7; cursor: pointer;
-}
-.check-item input[type="checkbox"] {
-  width: 16px; height: 16px; accent-color: var(--cyan); cursor: pointer; margin: 0;
-}
+.checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 14px 0 18px; }
+.check-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #dce4f7; cursor: pointer; }
+.check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--cyan); cursor: pointer; margin: 0; }
 .progress-wrap { position: relative; margin-top: 10px; }
-.progress-pct {
-  position: absolute; right: 0; top: -20px; color: var(--accent); font-weight: 800; font-size: 12.5px;
-}
+.progress-pct { position: absolute; right: 0; top: -20px; color: var(--accent); font-weight: 800; font-size: 12.5px; }
 .bar { height: 7px; background: #1e2842; border-radius: 99px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--cyan)); transition: width 0.3s; }
 small.note { display: block; color: var(--muted); font-size: 11.5px; margin-top: 10px; }
-
-/* 성장 지표 카드 그래프 */
 .chart-svg { width: 100%; height: 64px; margin-top: 12px; display: block; }
 
-/* 우측 고정 사이드바 (미리보기 + 타임라인) */
+/* 우측 사이드바 */
 .sidebar { display: flex; flex-direction: column; gap: 18px; }
 .phone-frame {
-  width: 215px;
-  aspect-ratio: 9/17.5;
-  margin: 12px auto;
-  border-radius: 28px;
+  width: 215px; aspect-ratio: 9/17.5; margin: 12px auto; border-radius: 28px;
   border: 5px solid #2b3652;
   background: linear-gradient(180deg, #1b4f72 0%, #2e86c1 45%, #27ae60 100%);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 10px 16px;
-  box-shadow: 0 12px 28px rgba(0,0,0,0.45);
-  overflow: hidden;
+  position: relative; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 18px 10px 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.45); overflow: hidden;
 }
-.phone-notch {
-  width: 64px; height: 10px; background: #111726; border-radius: 99px;
-  margin: -10px auto 6px;
-}
+.phone-notch { width: 64px; height: 10px; background: #111726; border-radius: 99px; margin: -10px auto 6px; }
 .phone-title {
-  text-align: center; font-weight: 900; font-size: 19px; line-height: 1.2;
-  color: #fff; text-shadow: 0 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-  z-index: 2;
+  text-align: center; font-weight: 900; font-size: 19px; line-height: 1.2; color: #fff;
+  text-shadow: 0 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
-.avatars-row {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; align-items: end; z-index: 2; margin-top: auto;
-}
+.avatars-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; align-items: end; margin-top: auto; }
 .roblox-char { display: flex; flex-direction: column; align-items: center; }
 .r-head {
   width: 28px; height: 28px; border-radius: 6px; background: #ffdbac; border: 2px solid #222;
-  position: relative; display: flex; justify-content: center; align-items: center; font-size: 10px; font-weight: 900; color: #222;
+  display: flex; justify-content: center; align-items: center; font-size: 10px; font-weight: 900; color: #222;
 }
-.r-body {
-  width: 36px; height: 32px; border-radius: 5px; border: 2px solid #222; margin-top: -2px;
-}
+.r-body { width: 36px; height: 32px; border-radius: 5px; border: 2px solid #222; margin-top: -2px; }
 .choice-pill {
-  width: 100%; background: rgba(255,255,255,0.95); color: #111;
-  border-radius: 8px; padding: 5px 2px; text-align: center;
-  font-size: 10px; font-weight: 900; line-height: 1.2; margin-top: 4px;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+  width: 100%; background: rgba(255,255,255,0.95); color: #111; border-radius: 8px;
+  padding: 5px 2px; text-align: center; font-size: 10px; font-weight: 900; line-height: 1.2;
+  margin-top: 4px; box-shadow: 0 3px 6px rgba(0,0,0,0.3);
 }
 .choice-pill span {
   display: inline-block; background: #38e2d8; color: #062229;
@@ -254,11 +185,9 @@ small.note { display: block; color: var(--muted); font-size: 11.5px; margin-top:
 .phone-cta {
   text-align: center; font-weight: 900; font-size: 17px; color: #fff;
   text-shadow: 0 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
-  margin-top: 8px; z-index: 2;
+  margin-top: 8px;
 }
 .preview-caption { text-align: center; color: var(--muted); font-size: 11.5px; margin: 6px 0 0; }
-
-/* 우측 하단 타임라인 요약 */
 .mini-timeline { list-style: none; padding: 0; margin: 10px 0 0; }
 .mini-timeline li {
   display: flex; gap: 10px; font-size: 12.5px; padding: 7px 0;
@@ -268,15 +197,90 @@ small.note { display: block; color: var(--muted); font-size: 11.5px; margin-top:
 .t-time { color: var(--cyan); font-weight: 800; white-space: nowrap; }
 .t-desc { color: #d5def2; }
 
-/* 기타 탭 및 API 결과 UI */
-.idea { padding: 14px; background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; }
-.timeline { display: grid; grid-template-columns: 78px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+/* 아이디어 실 카드 & 사라짐/교체 애니메이션 */
+.idea-toolbar {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.idea {
+  padding: 14px 16px; background: var(--panel2); border: 1px solid var(--border);
+  border-radius: 12px; margin: 10px 0;
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  transition: opacity 0.24s ease, transform 0.24s ease, border-color 0.2s ease;
+}
+.idea:hover { border-color: rgba(56, 226, 216, 0.45); }
+.idea.dismissing {
+  opacity: 0;
+  transform: translateX(36px) scale(0.97);
+  pointer-events: none;
+}
+.idea.entering {
+  animation: ideaPopIn 0.28s ease;
+}
+@keyframes ideaPopIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.idea-body { flex: 1; min-width: 0; }
+.idea-body p { margin: 4px 0 6px; color: #d5def2; }
+.idea-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.select-btn {
+  background: linear-gradient(135deg, var(--accent), #5c8df6);
+  color: #fff; border: 0; border-radius: 9px; padding: 8px 13px;
+  font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(124, 102, 255, 0.35);
+}
+.select-btn:hover { filter: brightness(1.08); }
+.picked-log {
+  margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+  background: rgba(56, 226, 216, 0.08); border: 1px solid rgba(56, 226, 216, 0.28);
+  font-size: 12.5px; color: #cdeff0;
+}
+
+.timeline { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.timeline:last-child { border-bottom: 0; }
 .time { color: var(--cyan); font-weight: 800; }
-input[type="text"], input[type="password"], select {
+input[type="text"], input[type="password"], select, textarea {
   width: 100%; padding: 11px 12px; border-radius: 10px;
   border: 1px solid var(--border); background: #0b101d; color: #fff; margin: 6px 0 14px;
+  font-family: inherit;
 }
+textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hook-card {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.copy-btn {
+  background: rgba(56, 226, 216, 0.14); border: 1px solid rgba(56, 226, 216, 0.35);
+  color: #7ef2ad; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
+.sub-tab {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+  border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.sub-tab.active { background: rgba(124, 102, 255, 0.22); border-color: var(--accent); color: #fff; }
+.sub-panel { display: none; }
+.sub-panel.active { display: block; }
+.guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+.guide-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
+.guide-box b { color: var(--cyan); display: block; margin-bottom: 4px; }
+
+.diag-list { list-style: none; padding: 0; margin: 10px 0 0; }
+.diag-item {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: 10px 12px; border-radius: 10px; background: var(--panel2);
+  border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px;
+}
+.diag-pass { border-left: 4px solid var(--ok); }
+.diag-warn { border-left: 4px solid var(--warn); }
+.diag-fail { border-left: 4px solid var(--err); }
+.diag-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.b-pass { background: rgba(46,204,113,0.18); color: #7ef2ad; }
+.b-warn { background: rgba(246,185,92,0.18); color: #ffd48a; }
+.b-fail { background: rgba(255,107,107,0.18); color: #ff9f9f; }
+
 .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
 .stat-box { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
 .stat-box .num { font-size: 22px; font-weight: 900; color: var(--cyan); margin-top: 4px; }
@@ -290,6 +294,7 @@ input[type="text"], input[type="password"], select {
   background: rgba(231, 76, 60, 0.14); border: 1px solid rgba(231, 76, 60, 0.45);
   color: #ffb4ac; padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: 13px;
 }
+.quota-bar { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--panel2); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); margin-top: 10px; }
 
 .footer {
   text-align: center; color: var(--muted); font-size: 12px;
@@ -298,9 +303,10 @@ input[type="text"], input[type="password"], select {
 
 @media (max-width: 1024px) {
   .main-layout { grid-template-columns: 1fr; }
-  .grid-3, .grid-2, .stats-grid { grid-template-columns: 1fr; }
+  .grid-3, .grid-2, .stats-grid, .guide-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
+  .idea { flex-direction: column; align-items: stretch; }
   .video-item { grid-template-columns: 1fr; }
   .video-item img { width: 100%; height: 150px; }
 }
@@ -309,11 +315,10 @@ input[type="text"], input[type="password"], select {
 <body>
 
 <div class="container">
-  <!-- 상단 네비게이션 -->
   <header class="topbar">
     <div class="top-left">
       <div class="brand">ROBLOX <span>TREND LAB</span></div>
-      <div class="badge-pill">하루유메 전용 · 임시 시제품</div>
+      <div class="badge-pill">하루유메 통합 스튜디오 · 아이디어 실 + AI 편집 기능 + YouTube API</div>
     </div>
     <div class="top-right">
       <div class="profile-chip">
@@ -325,9 +330,7 @@ input[type="text"], input[type="password"], select {
     </div>
   </header>
 
-  <!-- 메인 2단 그리드 -->
   <div class="main-layout">
-    <!-- 좌측 메인 콘텐츠 -->
     <main>
       <div class="hero">
         <div class="hero-tag">SHORTS GROWTH STUDIO</div>
@@ -335,19 +338,22 @@ input[type="text"], input[type="password"], select {
           <span class="hl-purple">하루유메</span>의 다음 쇼츠,<br>
           데이터와 <span class="hl-cyan">아이디어</span>로.
         </h1>
-        <p>Roblox 쇼츠 아이디어부터 20초 편집 설계까지 한곳에서 준비하는 대시보드야.</p>
-        <button class="btn primary" onclick="show('editor')">첫 쇼츠 편집실 열기 →</button>
+        <p>아이디어 실에서 주제를 고르고, AI 편집 기능으로 훅·컷·자막·프롬프트를 만든 뒤 YouTube API로 채널·영상 데이터를 확인해봐.</p>
+        <div class="row-actions">
+          <button class="btn primary" onclick="showTabById('ideas')">💡 아이디어 실 열기</button>
+          <button class="btn secondary" onclick="showTabById('editor')">🪄 AI 편집 기능 열기</button>
+          <button class="btn secondary" onclick="showTabById('analysis')">📊 유튜브 API 열기</button>
+        </div>
       </div>
 
-      <!-- 탭 메뉴 -->
       <nav class="tabs">
-        <button class="active" onclick="show('home', this)">⊞ 대시보드</button>
-        <button onclick="show('ideas', this)">💡 아이디어 추천</button>
-        <button onclick="show('editor', this)">🪄 AI 편집실</button>
-        <button onclick="show('analysis', this)">📊 채널 분석</button>
+        <button class="active" data-tab="home" onclick="show('home', this)">⊞ 대시보드</button>
+        <button data-tab="ideas" onclick="show('ideas', this)">💡 아이디어 실</button>
+        <button data-tab="editor" onclick="show('editor', this)">🪄 AI 편집 기능</button>
+        <button data-tab="analysis" onclick="show('analysis', this)">📊 유튜브 API</button>
       </nav>
 
-      <!-- 1. 대시보드 탭 -->
+      <!-- 1. 대시보드 -->
       <section id="home" class="active">
         <div class="grid-3">
           <div class="card topic-card">
@@ -359,8 +365,8 @@ input[type="text"], input[type="password"], select {
 
           <div class="card">
             <div class="card-label">편집 스타일</div>
-            <div class="metric">FAST</div>
-            <div style="color:#b7c6e6; font-size:13px;">빠른 자막 · 확대 · 효과음</div>
+            <div class="metric" id="dash-style-badge">FAST</div>
+            <div style="color:#b7c6e6; font-size:13px;" id="dash-style-sub">빠른 자막 · 확대 · 효과음</div>
             <svg class="wave-bg" viewBox="0 0 120 60" fill="none">
               <path d="M0 40 Q 30 10, 60 35 T 120 25" stroke="#38e2d8" stroke-width="2"/>
               <path d="M0 50 Q 40 20, 80 45 T 120 35" stroke="#7c66ff" stroke-width="2"/>
@@ -412,87 +418,143 @@ input[type="text"], input[type="password"], select {
         </div>
       </section>
 
-      <!-- 2. 아이디어 추천 탭 -->
+      <!-- 2. 아이디어 실 (선택 시 해당 카드가 사라지고 새 아이디어가 등장) -->
       <section id="ideas">
         <div class="card">
-          <h2>하루유메 쇼츠 아이디어</h2>
-          <p style="color:var(--muted); margin-top:0;">아래 아이디어는 채널 실시간 분석 결과가 아니라 제작을 위한 기획 제안이야.</p>
-          <div class="idea"><b>01. 너라면 누구랑 친구 할래?</b><p>도와주는 친구 / 웃기는 친구 / 내 편인 친구. 마지막에 댓글로 선택 유도.</p><span class="tag">댓글 유도</span><span class="tag">20초</span></div>
-          <div class="idea"><b>02. 초보와 고수의 차이</b><p>같은 장애물을 초보와 고수가 통과하는 장면을 빠르게 교차 편집.</p><span class="tag">비교형</span><span class="tag">15~20초</span></div>
-          <div class="idea"><b>03. Roblox에서 이런 친구 꼭 있음</b><p>게임 중 자주 만나는 친구 유형 3가지를 짧은 상황극으로 표현.</p><span class="tag">공감형</span><span class="tag">20초</span></div>
-          <div class="idea"><b>04. 마지막 선택은?</b><p>두 가지 보상 중 하나를 고르게 하고 마지막 2초에 반전 질문.</p><span class="tag">선택형</span><span class="tag">15초</span></div>
-          <div class="idea"><b>05. 1초 만에 맞혀봐!</b><p>화면 일부를 보여주고 Roblox 아이템이나 장소를 맞히게 하기.</p><span class="tag">퀴즈형</span><span class="tag">15초</span></div>
+          <div class="idea-toolbar">
+            <div>
+              <h2 style="margin-bottom:4px;">하루유메 아이디어 실</h2>
+              <p style="color:var(--muted); margin:0;">
+                <b>선택</b>을 누르면 선택한 아이디어가 주제로 반영되면서 사라지고, 대기열에서 새 아이디어가 올라와!
+              </p>
+            </div>
+            <button class="btn secondary" onclick="resetIdeasPool()">아이디어 풀 초기화</button>
+          </div>
+
+          <div id="idea-list"></div>
+          <div class="picked-log" id="picked-log">아직 선택한 아이디어가 없어. 마음에 드는 카드의 <b>선택</b> 버튼을 눌러봐!</div>
         </div>
       </section>
 
-      <!-- 3. AI 편집실 탭 -->
+      <!-- 3. AI 편집 기능 -->
       <section id="editor">
         <div class="card" style="margin-bottom:16px;">
-          <h2>AI 쇼츠 편집 설계실</h2>
-          <p style="color:var(--muted); margin-top:0;">주제와 편집 스타일을 바꾸면 우측 미리보기와 타임라인이 함께 업데이트돼.</p>
-          <label>영상 주제</label>
+          <h2>AI 편집 기능 (훅 · 컷 타임라인 · SRT 자막 · 영상 생성 프롬프트)</h2>
+          <p style="color:var(--muted); margin-top:0;">주제와 편집 스타일, 길이를 바꾸면 훅 변형·컷 타임라인·SRT 자막·AI 클립 프롬프트가 한 번에 생성돼.</p>
+
+          <label for="topic">영상 주제</label>
           <input type="text" id="topic" value="너라면 누구랑 친구 할래?">
-          <label>편집 스타일</label>
+
+          <label for="style">편집 스타일</label>
           <select id="style">
-            <option>빠른 편집 · 확대 · 효과음</option>
-            <option>밈 스타일 · 코믹 효과</option>
-            <option>깔끔한 자막 · 게임 화면 중심</option>
+            <option value="빠른 편집 · 확대 · 효과음">빠른 편집 · 확대 · 효과음</option>
+            <option value="밈 스타일 · 코믹 효과">밈 스타일 · 코믹 효과</option>
+            <option value="깔끔한 자막 · 게임 화면 중심">깔끔한 자막 · 게임 화면 중심</option>
           </select>
-          <button class="btn primary" onclick="makePlan()">편집 구성 만들기</button>
-          <div id="plan" style="margin-top:14px;">
-            <div class="timeline"><div class="time">00–02초</div><div><b>시작 훅</b><br>“너라면 누구랑 친구 할래?” · 115% 빠른 확대 · 팝 효과음</div></div>
-            <div class="timeline"><div class="time">02–07초</div><div><b>① 도와주는 친구</b><br>“항상 나를 도와주는 친구!” · 천천히 확대 · 반짝 효과음</div></div>
-            <div class="timeline"><div class="time">07–12초</div><div><b>② 웃기는 친구</b><br>“하루 종일 웃겨주는 친구!” · 박자 확대 · 코믹 효과음</div></div>
-            <div class="timeline"><div class="time">12–16초</div><div><b>③ 내 편인 친구</b><br>“무조건 내 편인 친구!” · 순간 확대 · 둥 효과음</div></div>
-            <div class="timeline"><div class="time">16–20초</div><div><b>댓글 유도</b><br>“1번? 2번? 3번? 댓글로 골라 봐!” · 숫자 순서 강조 · 팝 3회</div></div>
+
+          <label for="duration">쇼츠 목표 길이 (9:16 세로 포맷)</label>
+          <select id="duration">
+            <option value="20초 (선택형/공감형)">20초 (선택형/공감형)</option>
+            <option value="15초 (초고속 퀴즈/반전)">15초 (초고속 퀴즈/반전)</option>
+            <option value="45초 (스토리/비교 확장)">45초 (스토리/비교 확장)</option>
+          </select>
+
+          <div class="row-actions">
+            <button class="btn primary" onclick="makePlan()">⚡ AI 편집 패키지 생성</button>
+            <button class="btn secondary" onclick="copyFullScript()">전체 패키지 복사</button>
+          </div>
+
+          <div id="hook-box" style="margin-top:16px;"></div>
+
+          <div class="sub-tabs">
+            <button class="sub-tab active" onclick="switchSubTab('sub-timeline', this)">컷 타임라인</button>
+            <button class="sub-tab" onclick="switchSubTab('sub-srt', this)">자막(SRT) 초안</button>
+            <button class="sub-tab" onclick="switchSubTab('sub-ai-prompt', this)">AI 씬/이미지 생성 프롬프트</button>
+          </div>
+
+          <div id="sub-timeline" class="sub-panel active">
+            <div id="plan"></div>
+          </div>
+
+          <div id="sub-srt" class="sub-panel">
+            <div class="row-actions" style="margin-bottom:8px;">
+              <button class="copy-btn" onclick="copyElementText('srt-output', this)">SRT 자막 복사</button>
+            </div>
+            <textarea id="srt-output" readonly></textarea>
+          </div>
+
+          <div id="sub-ai-prompt" class="sub-panel">
+            <div class="row-actions" style="margin-bottom:8px;">
+              <button class="copy-btn" onclick="copyElementText('ai-prompt-output', this)">AI 프롬프트 복사</button>
+            </div>
+            <textarea id="ai-prompt-output" readonly></textarea>
           </div>
         </div>
+
         <div class="card">
-          <h3>CapCut 편집 순서</h3>
-          <p style="color:#cbd6ee; margin:0;">새 프로젝트 → Roblox 녹화 영상 추가 → 9:16 → 장면별 자르기 → 키프레임 확대 → 자막(흰색/검은 외곽선, 강조는 노란색) → 효과음 → 사용 허가된 배경음악 → 1080p 내보내기.</p>
+          <h3>쇼츠 리텐션 &amp; 편집 체크포인트</h3>
+          <div class="guide-grid">
+            <div class="guide-box">
+              <b>첫 1~3초 공백 제거 &amp; 중앙 안전 영역</b>
+              첫 프레임에 핵심 질문이나 반전 장면을 두고, 모바일 UI(좋아요/댓글/제목 오버레이)가 가리지 않는 중앙 영역에 자막과 캐릭터를 배치해.
+            </div>
+            <div class="guide-box">
+              <b>자막 내장(Burn-in) &amp; 루프 설계</b>
+              무음 재생과 화면 클리어 모드를 고려해 영상 프레임 자체에 굵은 외곽선 자막을 넣고, 마지막 장면을 시작 훅과 자연스럽게 이어 재시청을 유도해.
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 4. 채널 분석 탭 (YouTube Data API v3 연동) -->
+      <!-- 4. 유튜브 API -->
       <section id="analysis">
         <div class="card" style="margin-bottom:16px;">
-          <h2>채널 분석 및 YouTube API 연결</h2>
+          <h2>YouTube Data API v3 연동 &amp; 조회 (진단 · 채널 · 영상 · 인기/댓글)</h2>
           <p style="color:var(--muted); margin-top:0;">
-            Google Cloud에서 발급한 <b>YouTube Data API v3</b> 키를 연결해 공개 채널 통계와 영상 조회수를 불러올 수 있어.
-            시청 지속 시간 같은 비공개 분석 데이터는 채널 소유자(OAuth) 인증이 추가로 필요해[span_2](start_span)[span_2](end_span).
+            <code>https://youtube.googleapis.com/youtube/v3</code> 기반 모듈(<code>YouTubeLabClient</code>)로 공개 채널 통계,
+            영상/쇼츠 상세 지표, 인기 차트, 최신 댓글을 조회할 수 있어.
+            <code>search.list</code>는 쿼터 소모가 크므로 필요한 경우에만 쓰고, ID나 URL이 있으면 <code>videos.list</code>·<code>channels.list</code>로 직접 조회하는 것이 좋아.
+            비공개 시청 지속 시간 등은 YouTube Analytics API와 OAuth 2.0 인증이 별도로 필요해.
           </p>
 
-          <label for="yt-api-key">YouTube Data API v3 키</label>
-          <input type="password" id="yt-api-key" placeholder="AIzaSy... 형태의 API 키 입력">
+          <label for="yt-api-key">YouTube Data API v3 키 (또는 Discovery URL / 텍스트 붙여넣기)</label>
+          <input type="password" id="yt-api-key" placeholder="AIzaSy... 형태의 API 키 또는 https://youtube.googleapis.com/$discovery/rest?version=v3">
+
+          <label for="raw-snippet">추가 진단할 코드·URL·문자열 (선택)</label>
+          <textarea id="raw-snippet" placeholder="예: https://youtube.googleapis.com/$discovery/rest?version=v3 또는 코드 조각을 붙여넣어."></textarea>
+
           <div class="row-actions" style="margin-bottom:14px;">
-            <button class="btn primary" onclick="saveApiKey()">API 키 저장 및 연결 확인</button>
+            <button class="btn primary" onclick="runApiDiagnostics()">🔍 코드·키 자동 진단 실행</button>
+            <button class="btn secondary" onclick="saveApiKey()">키 저장</button>
             <button class="btn secondary" onclick="clearApiKey()">키 삭제</button>
             <span id="api-status-msg" class="tag">미연결</span>
           </div>
 
-          <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;">
+          <div id="diag-output"></div>
 
-          <label for="yt-query">채널 ID (예: UC...) 또는 쇼츠/영상 검색어</label>
-          <input type="text" id="yt-query" value="Roblox 쇼츠" placeholder="예: UCxxxxxxxx 또는 Roblox 쇼츠">
+          <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;">
+
+          <label for="yt-query">입력값: 채널 ID (UC...), 영상 ID/URL, 또는 검색 키워드</label>
+          <input type="text" id="yt-query" value="Roblox 쇼츠" placeholder="예: UCxxxxxxxx, dQw4w9WgXcQ 또는 https://youtu.be/... , 또는 Roblox 쇼츠">
+
           <div class="row-actions">
-            <button class="btn primary" onclick="fetchChannelStats()">채널 통계 조회 (채널 ID)</button>
-            <button class="btn secondary" onclick="searchVideos()">영상·쇼츠 조회수 검색</button>
+            <button class="btn primary" onclick="fetchChannelStats()">채널 통계 조회 (UC...)</button>
+            <button class="btn secondary" onclick="fetchVideoById()">특정 영상 통계 조회</button>
+            <button class="btn secondary" onclick="searchVideos()">쇼츠·영상 검색</button>
+            <button class="btn secondary" onclick="fetchPopularVideos()">인기 차트 조회(KR)</button>
+            <button class="btn secondary" onclick="fetchVideoComments()">영상 댓글 조회</button>
+          </div>
+
+          <div class="quota-bar">
+            <span id="quota-session">이번 세션 추정 호출: 0회 (0 units)</span>
+            <span>팁: ID 조회는 가볍고, 검색(`search.list`)은 쿼터 소모가 큼</span>
           </div>
 
           <div id="yt-result" style="margin-top:14px;"></div>
         </div>
-
-        <div class="card">
-          <h3>안전한 정식 배포 안내</h3>
-          <p style="color:#cbd6ee; margin:0;">
-            지금은 테스트를 위해 브라우저 저장소(`localStorage`)에 키를 보관하도록 구성했어.
-            외부에 공개 배포할 때는 서버 환경변수에 API 키를 두고 백엔드 프록시를 통해 호출하는 방식을 사용해[span_3](start_span)[span_3](end_span).
-          </p>
-        </div>
       </section>
     </main>
 
-    <!-- 우측 고정 사이드바 -->
     <aside class="sidebar">
       <div class="card">
         <h3 style="text-align:center;">세로 영상 미리보기</h3>
@@ -524,26 +586,182 @@ input[type="text"], input[type="password"], select {
       </div>
 
       <div class="card">
-        <h3>AI 쇼츠 편집 설계 타임라인</h3>
-        <ul class="mini-timeline" id="side-timeline">
-          <li><span class="t-time">00–02초</span><span class="t-desc">시작 훅 (너라면 누구랑 친구 할래?)</span></li>
-          <li><span class="t-time">02–07초</span><span class="t-desc">① 도와주는 친구</span></li>
-          <li><span class="t-time">07–12초</span><span class="t-desc">② 웃기는 친구</span></li>
-          <li><span class="t-time">12–16초</span><span class="t-desc">③ 내 편인 친구</span></li>
-          <li><span class="t-time">16–20초</span><span class="t-desc">댓글 유도 (댓글로 골라 봐!)</span></li>
-        </ul>
+        <h3>AI 편집 설계 타임라인</h3>
+        <ul class="mini-timeline" id="side-timeline"></ul>
       </div>
     </aside>
   </div>
 
   <footer class="footer">
-    임시 시제품 v0.2 · YouTube Data API v3 연동 지원 · 비공개 통계는 OAuth 인증 필요
+    Roblox Trend Lab · 아이디어 실 + AI 편집 기능 + YouTube API 통합 버전
   </footer>
 </div>
 
 <script>
-const YT_BASE = 'https://youtube.googleapis.com/youtube/v3';
 const STORAGE_KEY = 'rtl_yt_api_key';
+let lastGeneratedPackage = '';
+let sessionCalls = 0;
+let sessionUnits = 0;
+
+/**
+ * 1. 아이디어 실 풀 & 선택 시 교체 로직
+ */
+const INITIAL_IDEAS = [
+  { id: 1, title: '너라면 누구랑 친구 할래?', desc: '도와주는 친구 / 웃기는 친구 / 내 편인 친구. 마지막에 댓글로 선택 유도.', tags: ['댓글 유도', '20초'] },
+  { id: 2, title: '초보와 고수의 차이', desc: '같은 장애물을 초보와 고수가 통과하는 장면을 빠르게 교차 편집.', tags: ['비교형', '15~20초'] },
+  { id: 3, title: 'Roblox에서 이런 친구 꼭 있음', desc: '게임 중 자주 만나는 친구 유형 3가지를 짧은 상황극으로 표현.', tags: ['공감형', '20초'] },
+  { id: 4, title: '마지막 선택은?', desc: '두 가지 보상 중 하나를 고르게 하고 마지막 2초에 반전 질문.', tags: ['선택형', '15초'] },
+  { id: 5, title: '1초 만에 맞혀봐!', desc: '화면 일부를 보여주고 Roblox 아이템이나 장소를 맞히게 하기.', tags: ['퀴즈형', '15초'] },
+  { id: 6, title: '무서운 맵에서 살아남기 3단계', desc: '소리 질렀던 순간만 모아서 긴장감과 웃음을 동시에 잡기.', tags: ['리액션', '20초'] },
+  { id: 7, title: '레어 아이템 뽑기 직전 심리전', desc: '스킵할지 끝까지 볼지 3초 카운트다운으로 몰입감 상승.', tags: ['긴장감', '15초'] },
+  { id: 8, title: '팀원 트롤 vs 캐리 극과 극', desc: '같은 미션에서 정반대 플레이를 대비해 댓글 토론 유도.', tags: ['토론 유도', '20초'] },
+  { id: 9, title: '숨은 지름길 3곳 공개', desc: '모르면 놓치는 맵 루트를 빠르게 보여주고 저장/공유 유도.', tags: ['꿀팁형', '20초'] },
+  { id: 10, title: '엔딩까지 보면 반전 있는 15초', desc: '평범한 시작에서 마지막 2초에 모든 상황이 뒤집히는 구성.', tags: ['루프형', '15초'] }
+];
+
+let visibleIdeas = [];
+let reserveIdeas = [];
+let selectedHistory = [];
+let isAnimatingIdea = false;
+
+function resetIdeasPool() {
+  const copy = INITIAL_IDEAS.map(x => ({ ...x }));
+  visibleIdeas = copy.slice(0, 5);
+  reserveIdeas = copy.slice(5);
+  selectedHistory = [];
+  isAnimatingIdea = false;
+  renderIdeas(null);
+  document.getElementById('picked-log').innerHTML =
+    '아직 선택한 아이디어가 없어. 마음에 드는 카드의 <b>선택</b> 버튼을 눌러봐!';
+}
+
+function renderIdeas(newlyInsertedId) {
+  const container = document.getElementById('idea-list');
+  if (!visibleIdeas.length) {
+    container.innerHTML = `<div class="idea"><div class="idea-body"><b>모든 아이디어를 다 선택했어!</b><p>위 <b>아이디어 풀 초기화</b> 버튼을 누르면 다시 채울 수 있어.</p></div></div>`;
+    return;
+  }
+
+  container.innerHTML = visibleIdeas.map(item => {
+    const enterClass = item.id === newlyInsertedId ? ' entering' : '';
+    return `
+      <div class="idea${enterClass}" id="idea-card-${item.id}">
+        <div class="idea-body">
+          <b>${escapeHtml(item.title)}</b>
+          <p>${escapeHtml(item.desc)}</p>
+          ${item.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}
+        </div>
+        <div class="idea-actions">
+          <button class="select-btn" onclick="selectIdea(${item.id})">선택</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectIdea(ideaId) {
+  if (isAnimatingIdea) return;
+  const targetIndex = visibleIdeas.findIndex(x => x.id === ideaId);
+  if (targetIndex === -1) return;
+
+  const picked = visibleIdeas[targetIndex];
+  const cardEl = document.getElementById(`idea-card-${ideaId}`);
+
+  document.getElementById('topic').value = picked.title;
+  makePlan();
+
+  selectedHistory.unshift(picked.title);
+  document.getElementById('picked-log').innerHTML =
+    `✅ <b>선택 반영됨:</b> “${escapeHtml(picked.title)}” (선택 기록: ${selectedHistory.slice(0, 4).map(t => escapeHtml(t)).join(' → ')})`;
+
+  isAnimatingIdea = true;
+  if (cardEl) cardEl.classList.add('dismissing');
+
+  setTimeout(() => {
+    visibleIdeas.splice(targetIndex, 1);
+
+    let incomingId = null;
+    if (reserveIdeas.length > 0) {
+      const nextIdea = reserveIdeas.shift();
+      reserveIdeas.push({ ...picked });
+      visibleIdeas.push(nextIdea);
+      incomingId = nextIdea.id;
+    }
+
+    renderIdeas(incomingId);
+    isAnimatingIdea = false;
+  }, 240);
+}
+
+/**
+ * 2. YouTube Data API v3 클라이언트 모듈
+ */
+class YouTubeLabClient {
+  constructor(apiKey) {
+    this.baseUrl = 'https://youtube.googleapis.com/youtube/v3';
+    this.apiKey = apiKey;
+  }
+
+  async request(endpoint, params = {}, estimatedCost = 1) {
+    if (!this.apiKey) throw new Error('YouTube Data API v3 키(AIza...)를 먼저 입력해줘.');
+    const url = new URL(`${this.baseUrl}/${endpoint}`);
+    Object.entries({ ...params, key: this.apiKey }).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).length > 0) {
+        url.searchParams.set(k, String(v));
+      }
+    });
+    const res = await fetch(url.toString());
+    const data = await res.json();
+    sessionCalls += 1;
+    sessionUnits += estimatedCost;
+    updateQuotaUI();
+    if (!res.ok) {
+      throw new Error(data.error?.message || `YouTube API 요청 실패 (${res.status})`);
+    }
+    return data;
+  }
+
+  getChannelById(channelId) {
+    return this.request('channels', { part: 'snippet,statistics', id: channelId }, 1);
+  }
+
+  getVideosByIds(videoIds) {
+    const ids = Array.isArray(videoIds) ? videoIds.join(',') : videoIds;
+    return this.request('videos', { part: 'snippet,statistics,contentDetails', id: ids }, 1);
+  }
+
+  searchVideos(q, maxResults = 5) {
+    return this.request('search', {
+      part: 'snippet',
+      type: 'video',
+      q,
+      maxResults
+    }, 100);
+  }
+
+  getMostPopular(regionCode = 'KR', maxResults = 5) {
+    return this.request('videos', {
+      part: 'snippet,statistics',
+      chart: 'mostPopular',
+      regionCode,
+      maxResults
+    }, 1);
+  }
+
+  getTopComments(videoId, maxResults = 5) {
+    return this.request('commentThreads', {
+      part: 'snippet',
+      videoId,
+      maxResults,
+      order: 'relevance'
+    }, 1);
+  }
+}
+
+function updateQuotaUI() {
+  document.getElementById('quota-session').textContent =
+    `이번 세션 추정 호출: ${sessionCalls}회 (추정 ${sessionUnits} units)`;
+}
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -553,15 +771,35 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
+function extractVideoId(input) {
+  const trimmed = (input || '').trim();
+  const shortMatch = trimmed.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/);
+  if (shortMatch) return shortMatch[1];
+  const shortsMatch = trimmed.match(/youtube\.com\/shorts\/([A-Za-z0-9_-]{6,})/);
+  if (shortsMatch) return shortsMatch[1];
+  const watchMatch = trimmed.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
+  if (watchMatch) return watchMatch[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) return trimmed;
+  return '';
+}
+
 function show(id, btn) {
   document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-  if (btn) {
-    btn.classList.add('active');
-  } else {
-    document.querySelectorAll('.tabs button')[2].classList.add('active');
-  }
+  const targetBtn = btn || document.querySelector(`.tabs button[data-tab="${id}"]`);
+  if (targetBtn) targetBtn.classList.add('active');
+}
+
+function showTabById(id) {
+  show(id, document.querySelector(`.tabs button[data-tab="${id}"]`));
+}
+
+function switchSubTab(panelId, btn) {
+  document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
 }
 
 function updateProgress() {
@@ -572,32 +810,142 @@ function updateProgress() {
   document.getElementById('pct-bar').style.width = pct + '%';
 }
 
+function formatSrtTime(sec) {
+  const ms = Math.round((sec % 1) * 1000);
+  const totalSec = Math.floor(sec);
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s},${String(ms).padStart(3, '0')}`;
+}
+
+function buildTimelineByDuration(topic, style, durationVal) {
+  if (durationVal.startsWith('15초')) {
+    return [
+      { start: 0, end: 2, time: '00–02초', title: '초고속 훅', subtitle: `${topic} — 3초 안에 골라봐!`, detail: `“${topic}” · 120% 줌인 · 중앙 안전 영역 자막` },
+      { start: 2, end: 7, time: '02–07초', title: '선택지 A / B 교차', subtitle: '1번 선택 vs 2번 선택!', detail: `빠른 컷 전환 · ${style}` },
+      { start: 7, end: 12, time: '07–12초', title: '반전 포인트', subtitle: '예상 밖 반전 장면 등장!', detail: '핵심 단어 노란색 강조 · 타격 효과음' },
+      { start: 12, end: 15, time: '12–15초', title: '댓글 유도 & 루프', subtitle: '너의 선택은? 댓글로 남겨봐!', detail: '끝 프레임을 시작 훅과 연결해 재시청 유도' }
+    ];
+  }
+
+  if (durationVal.startsWith('45초')) {
+    return [
+      { start: 0, end: 3, time: '00–03초', title: '도입 훅', subtitle: `${topic} 시작합니다!`, detail: `인사 생략 · 첫 3초 핵심 상황 진입 · ${style}` },
+      { start: 3, end: 15, time: '03–15초', title: '① 첫 번째 장면', subtitle: '첫 번째 선택지 상황 공개', detail: '플레이 핵심 장면 · 문장 단위 자막' },
+      { start: 15, end: 27, time: '15–27초', title: '② 두 번째 장면', subtitle: '두 번째 선택지 비교 포인트', detail: '리듬감 있는 줌 · 배경 디테일 활용' },
+      { start: 27, end: 39, time: '27–39초', title: '③ 세 번째 장면', subtitle: '세 번째 선택지 반전 전개', detail: '강조 자막 · 효과음 싱크' },
+      { start: 39, end: 45, time: '39–45초', title: '마무리 & 댓글 유도', subtitle: '1·2·3번 중 뭐가 제일 좋아? 댓글로 알려줘!', detail: '댓글 참여 유도 후 자연스럽게 루프' }
+    ];
+  }
+
+  return [
+    { start: 0, end: 2, time: '00–02초', title: '시작 훅', subtitle: `${topic}`, detail: `115% 빠른 확대 · 팝 효과음 · ${style}` },
+    { start: 2, end: 7, time: '02–07초', title: '① 도와주는 친구', subtitle: '항상 나를 도와주는 친구!', detail: '천천히 확대 · 반짝 효과음' },
+    { start: 7, end: 12, time: '07–12초', title: '② 웃기는 친구', subtitle: '하루 종일 웃겨주는 친구!', detail: '박자 확대 · 코믹 효과음' },
+    { start: 12, end: 16, time: '12–16초', title: '③ 내 편인 친구', subtitle: '무조건 내 편인 친구!', detail: '순간 확대 · 둥 효과음' },
+    { start: 16, end: 20, time: '16–20초', title: '댓글 유도', subtitle: '1번? 2번? 3번? 댓글로 골라 봐!', detail: '숫자 순서 강조 · 팝 3회' }
+  ];
+}
+
+/**
+ * 3. AI 편집 기능
+ */
 function makePlan() {
   const rawTopic = document.getElementById('topic').value.trim() || '새로운 Roblox 쇼츠';
-  const safeTopic = escapeHtml(rawTopic);
-  const style = escapeHtml(document.getElementById('style').value);
+  const style = document.getElementById('style').value;
+  const durationVal = document.getElementById('duration').value;
 
   document.getElementById('dash-topic').textContent = rawTopic;
   document.getElementById('preview-title').textContent = rawTopic;
+  document.getElementById('dash-style-badge').textContent =
+    style.startsWith('빠른') ? 'FAST' : style.startsWith('밈') ? 'MEME' : 'CLEAN';
+  document.getElementById('dash-style-sub').textContent = style;
 
-  document.getElementById('plan').innerHTML = `
-    <div class="idea">
-      <b>제작 주제: ${safeTopic}</b>
-      <p>편집 스타일: ${style}</p>
-      <p>0~2초 훅 → 2~7초 첫 장면 → 7~12초 두 번째 장면 → 12~16초 세 번째 장면 → 16~20초 댓글 유도</p>
-      <p style="color:var(--cyan); margin-bottom:0;">추천: 첫 2초에 질문을 크게 보여주고, 장면 전환마다 짧은 효과음을 사용해.</p>
-    </div>`;
+  const hooks = [
+    `[선택형 훅] “${rawTopic} — 3초 안에 골라봐!”`,
+    `[반전형 훅] “${rawTopic} 해봤더니 마지막에 소름 돋음…”`,
+    `[비교형 훅] “${rawTopic}에서 초보랑 고수가 갈리는 1초”`
+  ];
 
-  document.getElementById('side-timeline').innerHTML = `
-    <li><span class="t-time">00–02초</span><span class="t-desc">시작 훅 (${safeTopic})</span></li>
-    <li><span class="t-time">02–07초</span><span class="t-desc">① 첫 번째 선택지 강조</span></li>
-    <li><span class="t-time">07–12초</span><span class="t-desc">② 두 번째 선택지 강조</span></li>
-    <li><span class="t-time">12–16초</span><span class="t-desc">③ 세 번째 선택지 강조</span></li>
-    <li><span class="t-time">16–20초</span><span class="t-desc">댓글 유도 (댓글로 골라 봐!)</span></li>`;
+  document.getElementById('hook-box').innerHTML = `
+    <b style="color:var(--cyan);">AI 훅 변형 후보 (원클릭 복사)</b>
+    ${hooks.map(h => `
+      <div class="hook-card">
+        <span>${escapeHtml(h)}</span>
+        <button class="copy-btn" onclick="copyText(this, ${JSON.stringify(h)})">복사</button>
+      </div>
+    `).join('')}
+  `;
+
+  const steps = buildTimelineByDuration(rawTopic, style, durationVal);
+
+  document.getElementById('plan').innerHTML = steps.map(s => `
+    <div class="timeline">
+      <div class="time">${escapeHtml(s.time)}</div>
+      <div><b>${escapeHtml(s.title)}</b><br>${escapeHtml(s.detail)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('side-timeline').innerHTML = steps.map(s => `
+    <li><span class="t-time">${escapeHtml(s.time)}</span><span class="t-desc">${escapeHtml(s.title)} (${escapeHtml(rawTopic)})</span></li>
+  `).join('');
+
+  const srtText = steps.map((s, idx) =>
+    `${idx + 1}\n${formatSrtTime(s.start)} --> ${formatSrtTime(s.end)}\n${s.subtitle}\n`
+  ).join('\n');
+  document.getElementById('srt-output').value = srtText.trim();
+
+  const aiPrompts = steps.map((s, idx) =>
+    `[Scene ${idx + 1} | ${s.time} | 9:16 vertical 1080x1920]\n` +
+    `Subject: Roblox stylized characters in bright colorful game world, topic "${rawTopic}", beat "${s.title}".\n` +
+    `Action & Camera: ${s.detail}, center-framed safe zone, high-contrast clean composition, no UI clutter.`
+  ).join('\n\n');
+  document.getElementById('ai-prompt-output').value = aiPrompts;
+
+  lastGeneratedPackage = [
+    `=== AI 편집 패키지 ===`,
+    `주제: ${rawTopic}`,
+    `편집 스타일: ${style}`,
+    `목표 길이: ${durationVal}`,
+    `\n[훅 후보]\n` + hooks.map(h => `- ${h}`).join('\n'),
+    `\n[컷 타임라인]\n` + steps.map(s => `- ${s.time} [${s.title}] ${s.detail}`).join('\n'),
+    `\n[SRT 자막]\n` + srtText.trim(),
+    `\n[AI 생성 프롬프트]\n` + aiPrompts
+  ].join('\n');
+}
+
+function copyText(btn, text) {
+  navigator.clipboard?.writeText(text);
+  const prev = btn.textContent;
+  btn.textContent = '복사됨!';
+  setTimeout(() => { btn.textContent = prev; }, 1200);
+}
+
+function copyElementText(elId, btn) {
+  const val = document.getElementById(elId).value;
+  navigator.clipboard?.writeText(val);
+  const prev = btn.textContent;
+  btn.textContent = '복사됨!';
+  setTimeout(() => { btn.textContent = prev; }, 1200);
+}
+
+function copyFullScript() {
+  if (!lastGeneratedPackage) makePlan();
+  navigator.clipboard?.writeText(lastGeneratedPackage);
+  alert('전체 AI 편집 패키지(훅·타임라인·SRT·AI 프롬프트)가 복사됐어.');
 }
 
 function getApiKey() {
-  return document.getElementById('yt-api-key').value.trim() || localStorage.getItem(STORAGE_KEY) || '';
+  const inputVal = document.getElementById('yt-api-key').value.trim();
+  const keyMatch = inputVal.match(/AIza[0-9A-Za-z\-_]{20,}/);
+  if (keyMatch) return keyMatch[0];
+  if (inputVal && !inputVal.startsWith('http')) return inputVal;
+  return localStorage.getItem(STORAGE_KEY) || '';
+}
+
+function getClient() {
+  return new YouTubeLabClient(getApiKey());
 }
 
 function syncConnectionUI(connected, detailText) {
@@ -611,7 +959,7 @@ function syncConnectionUI(connected, detailText) {
     badge.classList.add('connected');
     sub.className = 'ok-text';
     sub.textContent = detailText || '✅ YouTube Data API v3 준비 완료';
-    msg.textContent = 'API 키 저장됨';
+    msg.textContent = 'API 키 준비됨';
     dot.style.background = '#2ecc71';
   } else {
     badge.textContent = '준비 중';
@@ -623,21 +971,19 @@ function syncConnectionUI(connected, detailText) {
   }
 }
 
-async function saveApiKey() {
-  const key = document.getElementById('yt-api-key').value.trim();
-  if (!key) {
-    renderError('API 키를 먼저 입력해줘.');
-    return;
-  }
+function saveApiKey() {
+  const key = getApiKey();
+  if (!key) return renderError('저장할 API 키(AIza...)를 입력해줘.');
   localStorage.setItem(STORAGE_KEY, key);
-  syncConnectionUI(true, '✅ API 키 등록됨 (조회 테스트 가능)');
-  renderInfo('API 키가 저장됐어. 이제 아래 버튼으로 채널 통계나 영상 조회수를 불러올 수 있어.');
+  syncConnectionUI(true, '✅ API 키 저장됨');
+  renderInfo('API 키를 저장했어. 이제 채널 통계, 영상 조회, 검색, 인기 차트, 댓글 조회를 사용할 수 있어.');
 }
 
 function clearApiKey() {
   localStorage.removeItem(STORAGE_KEY);
   document.getElementById('yt-api-key').value = '';
   syncConnectionUI(false, '⚠️ YouTube API 미연결');
+  document.getElementById('diag-output').innerHTML = '';
   document.getElementById('yt-result').innerHTML = '';
 }
 
@@ -646,103 +992,191 @@ function renderError(message) {
 }
 
 function renderInfo(message) {
-  document.getElementById('yt-result').innerHTML = `<div class="idea">${escapeHtml(message)}</div>`;
+  document.getElementById('yt-result').innerHTML = `<div class="idea"><div class="idea-body">${escapeHtml(message)}</div></div>`;
+}
+
+function makeDiagRow(status, title, desc) {
+  const cls = status === 'PASS' ? 'diag-pass' : status === 'WARN' ? 'diag-warn' : 'diag-fail';
+  const bCls = status === 'PASS' ? 'b-pass' : status === 'WARN' ? 'b-warn' : 'b-fail';
+  return `<li class="diag-item ${cls}">
+    <div><b>${escapeHtml(title)}</b><div style="color:var(--muted); font-size:12px; margin-top:2px;">${escapeHtml(desc)}</div></div>
+    <span class="diag-badge ${bCls}">${status}</span>
+  </li>`;
+}
+
+async function runApiDiagnostics() {
+  const keyField = document.getElementById('yt-api-key').value.trim();
+  const snippet = document.getElementById('raw-snippet').value.trim();
+  const combined = `${keyField}\n${snippet}`;
+
+  const hasDiscovery = combined.includes('$discovery/rest') || combined.includes('youtube.googleapis.com');
+  const keyMatch = combined.match(/AIza[0-9A-Za-z\-_]{20,}/);
+  const hasFetchCode = /fetch\(|googleapis\.com\/youtube\/v3|YouTubeLabClient/i.test(snippet);
+
+  const rows = [];
+  rows.push(hasDiscovery
+    ? makeDiagRow('WARN', 'Discovery 주소 감지됨', 'https://youtube.googleapis.com/$discovery/rest?version=v3 는 명세 주소이며, 이것만으로 실제 데이터가 불러와지지는 않아.')
+    : makeDiagRow('PASS', 'Discovery 전용 문자열 아님', '일반 입력 또는 코드 형태야.')
+  );
+
+  rows.push(keyMatch
+    ? makeDiagRow('PASS', 'YouTube/Google API 키 형식 확인됨', `감지된 키: ${keyMatch[0].slice(0, 8)}...`)
+    : makeDiagRow('FAIL', 'API 키(AIza...) 미포함', '실제 데이터를 불러오려면 Google Cloud에서 발급받은 API 키가 필요해.')
+  );
+
+  if (snippet) {
+    rows.push(hasFetchCode
+      ? makeDiagRow('PASS', 'API 호출 코드 패턴 포함됨', '붙여넣은 코드에 YouTube API 요청 구문이 포함되어 있어.')
+      : makeDiagRow('WARN', 'API 호출 코드 미포함', '붙여넣은 문자열에는 YouTube Data API 요청 코드가 보이지 않아.')
+    );
+  }
+
+  let liveRow = '';
+  if (keyMatch) {
+    try {
+      const client = new YouTubeLabClient(keyMatch[0]);
+      await client.getMostPopular('KR', 1);
+      syncConnectionUI(true, '✅ 라이브 YouTube Data API v3 연결 확인됨');
+      liveRow = makeDiagRow('PASS', '라이브 API 응답 성공', 'API 키가 유효하고 YouTube Data API v3가 활성화되어 있어!');
+    } catch (e) {
+      syncConnectionUI(false, '⚠️ API 키 오류 또는 API 미활성화');
+      liveRow = makeDiagRow('FAIL', '라이브 API 호출 실패', e.message);
+    }
+  }
+
+  document.getElementById('diag-output').innerHTML =
+    `<h3 style="margin-top:8px;">자동 진단 결과</h3><ul class="diag-list">${rows.join('')}${liveRow}</ul>`;
 }
 
 async function fetchChannelStats() {
-  const key = getApiKey();
   const channelId = document.getElementById('yt-query').value.trim();
-  if (!key) return renderError('YouTube Data API v3 키를 먼저 입력해줘.');
   if (!channelId.startsWith('UC')) {
-    return renderError('채널 통계 조회에는 UC로 시작하는 채널 ID를 입력해줘. (키워드 검색은 오른쪽 "영상·쇼츠 조회수 검색" 버튼 사용)');
+    return renderError('채널 통계 조회에는 UC로 시작하는 채널 ID를 입력해줘.');
   }
-
   renderInfo('채널 통계를 불러오는 중...');
   try {
-    const url = `${YT_BASE}/channels?part=snippet,statistics&id=${encodeURIComponent(channelId)}&key=${encodeURIComponent(key)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || 'API 요청 실패');
-    if (!data.items || !data.items.length) throw new Error('해당 채널 ID를 찾을 수 없어.');
-
+    const data = await getClient().getChannelById(channelId);
+    if (!data.items?.length) throw new Error('해당 채널 ID를 찾을 수 없어.');
     const ch = data.items[0];
     const stats = ch.statistics || {};
     syncConnectionUI(true, `✅ 연결됨 · ${ch.snippet.title}`);
 
     document.getElementById('yt-result').innerHTML = `
       <div class="idea">
-        <b>${escapeHtml(ch.snippet.title)}</b>
-        <p style="color:var(--muted); margin:4px 0 0;">${escapeHtml(ch.snippet.description || '채널 설명 없음').slice(0, 120)}</p>
+        <div class="idea-body">
+          <b>${escapeHtml(ch.snippet.title)}</b>
+          <p style="color:var(--muted); margin:4px 0 0;">${escapeHtml(ch.snippet.description || '채널 설명 없음').slice(0, 140)}</p>
+        </div>
       </div>
       <div class="stats-grid">
-        <div class="stat-box">
-          <div class="card-label">구독자 수</div>
-          <div class="num">${stats.hiddenSubscriberCount ? '비공개' : Number(stats.subscriberCount || 0).toLocaleString()}</div>
-        </div>
-        <div class="stat-box">
-          <div class="card-label">총 조회수</div>
-          <div class="num">${Number(stats.viewCount || 0).toLocaleString()}</div>
-        </div>
-        <div class="stat-box">
-          <div class="card-label">공개 영상 수</div>
-          <div class="num">${Number(stats.videoCount || 0).toLocaleString()}</div>
-        </div>
+        <div class="stat-box"><div class="card-label">구독자 수</div><div class="num">${stats.hiddenSubscriberCount ? '비공개' : Number(stats.subscriberCount || 0).toLocaleString()}</div></div>
+        <div class="stat-box"><div class="card-label">총 조회수</div><div class="num">${Number(stats.viewCount || 0).toLocaleString()}</div></div>
+        <div class="stat-box"><div class="card-label">공개 영상 수</div><div class="num">${Number(stats.videoCount || 0).toLocaleString()}</div></div>
       </div>`;
   } catch (err) {
     renderError(err.message);
   }
 }
 
-async function searchVideos() {
-  const key = getApiKey();
-  const q = document.getElementById('yt-query').value.trim() || 'Roblox 쇼츠';
-  if (!key) return renderError('YouTube Data API v3 키를 먼저 입력해줘.');
+function renderVideoCards(items) {
+  if (!items?.length) {
+    renderInfo('표시할 영상이 없어.');
+    return;
+  }
+  document.getElementById('yt-result').innerHTML = items.map(v => {
+    const views = Number(v.statistics?.viewCount || 0).toLocaleString();
+    const likes = Number(v.statistics?.likeCount || 0).toLocaleString();
+    const comments = Number(v.statistics?.commentCount || 0).toLocaleString();
+    const thumb = v.snippet?.thumbnails?.medium?.url || '';
+    const vid = typeof v.id === 'string' ? v.id : (v.id?.videoId || '');
+    return `
+      <div class="video-item">
+        <img src="${escapeHtml(thumb)}" alt="썸네일">
+        <div>
+          <b>${escapeHtml(v.snippet?.title)}</b>
+          <div style="color:var(--muted); font-size:12px; margin:4px 0;">${escapeHtml(v.snippet?.channelTitle)} ${vid ? `· ID: ${escapeHtml(vid)}` : ''}</div>
+          <span class="tag">조회수 ${views}</span>
+          <span class="tag">좋아요 ${likes}</span>
+          <span class="tag">댓글 ${comments}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
 
-  renderInfo('영상 및 조회수를 불러오는 중...');
+async function fetchVideoById() {
+  const raw = document.getElementById('yt-query').value.trim();
+  const vid = extractVideoId(raw);
+  if (!vid) {
+    return renderError('영상 ID(11자) 또는 유튜브 영상/쇼츠 URL을 입력해줘.');
+  }
+  renderInfo('영상 상세 지표를 불러오는 중...');
   try {
-    const searchUrl = `${YT_BASE}/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`;
-    const searchRes = await fetch(searchUrl);
-    const searchData = await searchRes.json();
-    if (!searchRes.ok) throw new Error(searchData.error?.message || '검색 요청 실패');
-
-    const ids = (searchData.items || []).map(item => item.id?.videoId).filter(Boolean);
-    if (!ids.length) {
-      renderInfo('검색 결과가 없어.');
-      return;
-    }
-
-    const videosUrl = `${YT_BASE}/videos?part=snippet,statistics&id=${encodeURIComponent(ids.join(','))}&key=${encodeURIComponent(key)}`;
-    const videosRes = await fetch(videosUrl);
-    const videosData = await videosRes.json();
-    if (!videosRes.ok) throw new Error(videosData.error?.message || '영상 상세 조회 실패');
-
+    const data = await getClient().getVideosByIds(vid);
     syncConnectionUI(true, '✅ YouTube Data API v3 연결됨');
-
-    const html = (videosData.items || []).map(v => {
-      const views = Number(v.statistics?.viewCount || 0).toLocaleString();
-      const likes = Number(v.statistics?.likeCount || 0).toLocaleString();
-      const comments = Number(v.statistics?.commentCount || 0).toLocaleString();
-      const thumb = v.snippet?.thumbnails?.medium?.url || '';
-      return `
-        <div class="video-item">
-          <img src="${escapeHtml(thumb)}" alt="썸네일">
-          <div>
-            <b>${escapeHtml(v.snippet?.title)}</b>
-            <div style="color:var(--muted); font-size:12px; margin:4px 0;">${escapeHtml(v.snippet?.channelTitle)}</div>
-            <span class="tag">조회수 ${views}</span>
-            <span class="tag">좋아요 ${likes}</span>
-            <span class="tag">댓글 ${comments}</span>
-          </div>
-        </div>`;
-    }).join('');
-
-    document.getElementById('yt-result').innerHTML = html;
+    renderVideoCards(data.items || []);
   } catch (err) {
     renderError(err.message);
   }
 }
 
-// 저장된 API 키 복원
+async function searchVideos() {
+  const q = document.getElementById('yt-query').value.trim() || 'Roblox 쇼츠';
+  renderInfo('영상·쇼츠 검색 및 조회수를 불러오는 중...');
+  try {
+    const client = getClient();
+    const searchData = await client.searchVideos(q, 5);
+    const ids = (searchData.items || []).map(i => i.id?.videoId).filter(Boolean);
+    if (!ids.length) return renderInfo('검색 결과가 없어.');
+    const videosData = await client.getVideosByIds(ids);
+    syncConnectionUI(true, '✅ YouTube Data API v3 연결됨');
+    renderVideoCards(videosData.items || []);
+  } catch (err) {
+    renderError(err.message);
+  }
+}
+
+async function fetchPopularVideos() {
+  renderInfo('대한민국(KR) 인기 차트 영상을 불러오는 중...');
+  try {
+    const data = await getClient().getMostPopular('KR', 5);
+    syncConnectionUI(true, '✅ YouTube Data API v3 연결됨');
+    renderVideoCards(data.items || []);
+  } catch (err) {
+    renderError(err.message);
+  }
+}
+
+async function fetchVideoComments() {
+  const raw = document.getElementById('yt-query').value.trim();
+  const vid = extractVideoId(raw);
+  if (!vid) {
+    return renderError('댓글을 불러올 영상 ID 또는 유튜브 URL을 입력해줘.');
+  }
+  renderInfo('영상 상위 댓글을 불러오는 중...');
+  try {
+    const data = await getClient().getTopComments(vid, 5);
+    syncConnectionUI(true, '✅ YouTube Data API v3 연결됨');
+    const items = data.items || [];
+    if (!items.length) return renderInfo('표시할 댓글이 없어.');
+    document.getElementById('yt-result').innerHTML = items.map(c => {
+      const top = c.snippet?.topLevelComment?.snippet || {};
+      return `
+        <div class="idea">
+          <div class="idea-body">
+            <b>${escapeHtml(top.authorDisplayName || '사용자')}</b>
+            <span class="tag">좋아요 ${Number(top.likeCount || 0).toLocaleString()}</span>
+            <p style="margin:6px 0 0;">${escapeHtml(top.textDisplay || '')}</p>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (err) {
+    renderError(err.message);
+  }
+}
+
+resetIdeasPool();
+makePlan();
+updateQuotaUI();
 const savedKey = localStorage.getItem(STORAGE_KEY);
 if (savedKey) {
   document.getElementById('yt-api-key').value = savedKey;
