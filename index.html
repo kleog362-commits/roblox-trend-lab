@@ -343,7 +343,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
           <span class="hl-purple">하루유메</span>의 다음 쇼츠,<br>
           API 입력 후 <span class="hl-cyan">1분 안에</span> 분석 완료.
         </h1>
-        <p>병렬 요청·캐시·60초 SLA 상한(개별 요청 8초 타임아웃)으로 입력 즉시 빠른 분석 결과를 내보내.</p>
+        <p>병렬 요청·캐시·60초 SLA 상한(개별 요청 12초 타임아웃)으로 입력 즉시 빠른 분석 결과를 내보내.</p>
         <div class="row-actions">
           <button type="button" class="btn primary" data-tab-jump="analysis">⚡ 60초 고속 API 분석 열기</button>
           <button type="button" class="btn secondary" data-tab-jump="ideas">💡 아이디어 실 열기</button>
@@ -353,7 +353,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
 
       <nav class="tabs" id="main-tabs">
         <button type="button" class="active" data-tab="home">⊞ 대시보드</button>
-        <button type="button" data-tab="ideas">💡 아이디어 실</button>
+        <button type="button" class="active" data-tab="ideas">💡 아이디어 실</button>
         <button type="button" data-tab="editor">🪄 AI 편집 기능</button>
         <button type="button" data-tab="analysis">📊 유튜브 API (60초 분석)</button>
       </nav>
@@ -505,7 +505,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
         <div class="card" style="margin-bottom:16px;">
           <h2>YouTube API 입력 → 60초 이내 고속 분석</h2>
           <p style="color:var(--muted); margin-top:0;">
-            API 키와 검색어/ID를 입력하면 <b>원클릭 60초 고속 분석</b>이 병렬 조회(개별 8초 제한, 전체 55초 상한)와 5분 캐시를 사용해 즉시 요약·지표·상위 영상을 보여줘.
+            API 키와 검색어/ID를 입력하면 <b>원클릭 60초 고속 분석</b>이 병렬 조회(개별 12초 제한, 전체 55초 상한)와 5분 캐시를 사용해 즉시 요약·지표·상위 영상을 보여줘.
           </p>
 
           <label for="yt-api-key">YouTube Data API v3 키 (AIza...)</label>
@@ -524,7 +524,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
 
           <div class="sla-banner">
             <div>
-              <strong>분석 SLA 목표:</strong> 60초 이내 완료 (개별 API 8초 타임아웃 · 전체 55초 자동 마감)
+              <strong>분석 SLA 목표:</strong> 60초 이내 완료 (개별 API 12초 타임아웃 · 전체 55초 자동 마감)
             </div>
             <div class="sla-timer" id="sla-timer">소요 시간: 0.0s / 60.0s</div>
           </div>
@@ -589,7 +589,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
   </div>
 
   <footer class="footer">
-    Roblox Trend Lab · 60초 이내 고속 분석 &amp; 통계 병합 수정 통합 버전
+    Roblox Trend Lab · 60초 이내 고속 분석 &amp; 통계 병합 복구 통합 버전
   </footer>
 </div>
 
@@ -601,7 +601,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
 
   const STORAGE_KEY = 'rtl_yt_api_key';
   const CACHE_TTL_MS = 5 * 60 * 1000;
-  const SINGLE_TIMEOUT_MS = 8000;
+  const SINGLE_TIMEOUT_MS = 12000;
   const TOTAL_SLA_MS = 55000;
 
   let lastGeneratedPackage = '';
@@ -915,7 +915,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
   class FastYouTubeClient {
     constructor(apiKey) {
       this.baseUrl = 'https://youtube.googleapis.com/youtube/v3';
-      this.apiKey = apiKey;
+      this.apiKey = (apiKey || '').trim();
     }
 
     async request(endpoint, params = {}, estimatedCost = 1, parentSignal = null) {
@@ -954,7 +954,9 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
         updateQuotaBar();
 
         if (!res.ok) {
-          throw new Error(data.error?.message || `YouTube API 오류 (${res.status})`);
+          const reason = data.error?.errors?.[0]?.reason || '';
+          const msg = data.error?.message || `YouTube API 오류 (${res.status})`;
+          throw new Error(`${msg}${reason ? ` [${reason}]` : ''}`);
         }
         responseCache.set(cacheKey, { ts: Date.now(), data });
         return data;
@@ -962,7 +964,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
         if (err.name === 'AbortError') {
           throw new Error(parentSignal?.aborted
             ? '60초 제한 시간 내 일부 응답이 지연되어 빠르게 마무리했어.'
-            : '개별 요청(8초) 응답 시간이 초과됐어.');
+            : '개별 요청(12초) 응답 시간이 초과됐어. 네트워크나 API 상태를 확인해줘.');
         }
         throw err;
       } finally {
@@ -1001,7 +1003,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
     const keyMatch = inputVal.match(/AIza[0-9A-Za-z\-_]{20,}/);
     if (keyMatch) return keyMatch[0];
     if (inputVal && !inputVal.startsWith('http')) return inputVal;
-    return safeStorage.get(STORAGE_KEY);
+    return (safeStorage.get(STORAGE_KEY) || '').trim();
   }
 
   function syncConnectionUI(connected, detailText) {
@@ -1028,7 +1030,8 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
   }
 
   function renderError(message) {
-    document.getElementById('yt-result').innerHTML = `<div class="error-box">⚠️ ${escapeHtml(message)}</div>`;
+    const tip = ' · 점검 포인트: ① Google Cloud에서 YouTube Data API v3 사용 설정 여부 ② API 키 HTTP 리퍼러에 현재 사이트(예: https://kleog362-commits.github.io/*) 허용 여부 ③ 일일 할당량(quotaExceeded) 초과 여부';
+    document.getElementById('yt-result').innerHTML = `<div class="error-box">⚠️ ${escapeHtml(message)}${escapeHtml(tip)}</div>`;
   }
 
   function renderInfo(message) {
@@ -1068,7 +1071,7 @@ textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, 
             <b>${escapeHtml(v.snippet?.title || '제목 없음')}</b>
             <div style="color:var(--muted); font-size:12px; margin:4px 0;">
               ${escapeHtml(v.snippet?.channelTitle || '')} ${vid ? `· ID: ${escapeHtml(vid)}` : ''}
-              ${!hasAnyStat ? ' · <span style="color:var(--warn);">통계 미수신(videos 병합 확인 필요)</span>' : ''}
+              ${!hasAnyStat ? ' · <span style="color:var(--warn);">통계 미수신</span>' : ''}
             </div>
             <span class="tag">조회수 ${escapeHtml(viewsText)}</span>
             <span class="tag">좋아요 ${escapeHtml(likesText)}</span>
